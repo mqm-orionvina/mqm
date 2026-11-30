@@ -131,6 +131,7 @@ select.chip { appearance: none; -webkit-appearance: none; padding-right: 30px; b
 .lb2.mt { margin-top: 8px !important; } .mut { color: #aaa; } .fromp { font-size: 8pt; }
 .scg { display: grid; grid-template-columns: 1fr; gap: 3px; margin-top: 3px; max-width: 150px; }
 .sci { display: grid; grid-template-columns: 1fr auto; align-items: baseline; font-size: 11px; color: #555; }
+.sci em.wt { font-style: normal; color: #999; font-size: .9em; } .sct b.na { color: #bbb; }
 .sci b { font-size: 12.5px; color: #1a1a1a; } .sci b.ok { color: #2e9b4f; } .sci b.md { color: #b26a00; } .sci b.lo { color: #c8102e; } .sci b.na { color: #bbb; }
 .sci i { grid-column: 1 / -1; height: 3px; background: #eee; border-radius: 2px; overflow: hidden; } .sci i u { display: block; height: 100%; background: #c8102e; } .sci i u.ok { background: #2e9b4f; } .sci i u.md { background: #e8a400; }
 .sct { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 5px; margin-top: 7px; padding-top: 6px; border-top: 1px solid #eee; max-width: 150px; }
@@ -383,6 +384,38 @@ const flvKey = f => (FLV.find(([r]) => r.test(String(f))) || [0, String(f)])[1];
 const stat = xs => { const n = xs.length, b = xs.filter(x => x.result === 'Có vấn đề').length, sc = xs.map(x => +x.score).filter(v => v > 0);
   return { n, b, p: n ? b / n * 100 : null, sc: sc.length ? sc.reduce((a, c) => a + c, 0) / sc.length : null }; };
 const f0 = v => v == null ? '—' : Math.round(v) + '%', f1 = v => v == null ? '—' : v.toFixed(1);
+// 30/11 (anh Thái): điểm có trọng số theo bảng Package / Appearance / Texture / Flavor (%) của từng sản phẩm, vẫn thang 9 (1 tốt nhất).
+// Package = Bao bì + In ấn · Appearance = Ngoại quan · Texture = Cấu trúc · Flavor = Hương vị. Đối thủ dùng trọng số như Swing / O'star.
+// Dòng theo vị đứng trước dòng "All flavour" cùng brand. Không khớp dòng nào → trung bình đều 4 nhóm.
+const WT_RULES = [
+  [/^c-?pie|chocopie/i, null, [10, 25, 35, 30]], [/op[ée]ra/i, null, [10, 25, 35, 30]], [/l[àa] fruit/i, null, [10, 25, 35, 30]],
+  [/^csts|custas/i, null, [10, 25, 35, 30]], [/c'?est bon baguette/i, null, [10, 25, 35, 30]], [/c'?est bon(?! sandwich)/i, null, [10, 25, 35, 30]],
+  [/goute|marika|^tok$|demarie|miz black|marine boy|jungle boy/i, null, [5, 45, 25, 25]],
+  [/swing|o'?star/i, null, [5, 35, 30, 30]],
+  [/toonies|tonnies/i, /choco/i, [5, 20, 40, 35]], [/toonies|tonnies/i, /malloween/i, [5, 30, 32.5, 32.5]], [/toonies|tonnies/i, /chee?ze/i, [5, 25, 45, 25]], [/toonies|tonnies/i, null, [5, 20, 30, 45]],
+  [/tayo/i, /egg yolk/i, [5, 15, 40, 40]], [/tayo/i, /tokbokki/i, [5, 25, 30, 40]], [/tayo/i, /cola|salted egg|seaweed/i, [5, 20, 45, 30]],
+  [/corn ?chip/i, null, [5, 20, 45, 30]],
+  [/masita|kobuk/i, /masita corn/i, [5, 25, 30, 40]], [/masita|kobuk/i, /shrimp/i, [5, 15, 40, 40]], [/masita|kobuk/i, /masita/i, [5, 20, 45, 30]], [/^masita/i, null, [5, 20, 45, 30]],
+  [/^an$|rice cracker/i, /sweet|sesame/i, [5, 25, 40, 30]], [/^an$|rice cracker/i, /katsuobushi/i, [5, 20, 40, 35]], [/^an$|rice cracker/i, /potatoes cheese|seaweed/i, [5, 25, 35, 35]],
+  [/^an$|rice cracker/i, /meat floss/i, [5, 30, 35, 30]], [/^an$|rice cracker/i, /lotus|young ?rice/i, [5, 35, 30, 30]], [/^an$|rice cracker/i, /mushroom/i, [5, 35, 30, 30]],
+  [/jelly/i, null, [15, 25, 30, 30]], [/chocoiq|proyo/i, null, [10, 30, 20, 30]], [/^hong$/i, null, [20, 40, 0, 40]]];
+const WT_COMP = [5, 35, 30, 30];
+const wtOf = s => { if (!s) return null; if (s.origin && s.origin !== 'ORION') return WT_COMP;
+  const r = WT_RULES.find(([b, f]) => b.test(String(s.brand || '').trim()) && (!f || f.test(String(s.flavor || '')))); return r ? r[2] : null; };
+const WT_G = [['Bao bì', 'In ấn'], ['Ngoại quan'], ['Cấu trúc'], ['Hương vị']];
+// xs: các câu trả lời có điểm của 1 mẫu (x.group hoặc x.g) → { g: [điểm TB 4 nhóm], w: trọng số dùng, v: điểm có trọng số }
+function wScore(xs, s) {
+  const gOf = x => x.g || x.group || PC.groupOf(x.question || '');
+  const g = WT_G.map(gs => { const v = xs.filter(x => gs.indexOf(gOf(x)) >= 0).map(x => +x.score).filter(v => v > 0); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; });
+  const w = wtOf(s) || [25, 25, 25, 25]; let sv = 0;
+  // chỉ tính khi đủ điểm mọi nhóm có trọng số > 0 (mẫu chỉ chấm bao bì thì không có điểm tổng, tránh 5% bao bì thành 100%)
+  const full = g.every((v, i) => v != null || !w[i]);
+  g.forEach((v, i) => { if (v != null && w[i] > 0) sv += v * w[i]; });
+  return { g, w, ok: !!wtOf(s), full, v: full ? sv / w.reduce((a, b) => a + b, 0) : null };
+}
+// điểm có trọng số của 1 nhóm mẫu = TB điểm có trọng số từng mẫu
+const wAvg = xs => { const by = {}; xs.forEach(x => { const id = x.sampleId; (by[id] = by[id] || { s: x.s, xs: [] }).xs.push(x); });
+  const v = Object.values(by).map(o => wScore(o.xs, o.s).v).filter(v => v != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
 // chênh lệch % vấn đề (ORION − đối thủ): âm = ORION ít vấn đề hơn = tốt hơn
 function dTag(o, c) {
   if (o == null || c == null) return '<span class="dt na">Chưa đủ số liệu</span>';
@@ -419,7 +452,7 @@ function compare() {
   const duel = `<div class="card duel"><div class="dh"><div class="side o"><small>ORION</small><b>${esc(nm(1, cO))}</b><span>${mO.length} mẫu · ${eO.length} lượt chấm</span></div><div class="vs">VS</div>
       <div class="side c"><small>ĐỐI THỦ</small><b>${esc(nm(0, cC))}</b><span>${mC.length} mẫu · ${eC.length} lượt chấm</span></div></div>
     ${row('% câu trả lời "Có vấn đề"', 'thấp hơn = tốt hơn · chỉ số chính', sO.p, sC.p, f0, true)}
-    ${row('Điểm trung bình', '1 tốt → 9 kém · tham khảo', sO.sc, sC.sc, f1, true)}
+    ${row('Điểm có trọng số', 'thang 9 · 1 tốt → 9 kém · theo bảng trọng số sản phẩm', wAvg(O), wAvg(C), f1, true)}
     ${row('Tuổi sản phẩm khi mua', 'ngày từ NSX · thấp hơn = tươi hơn', aO, aC, v => v == null ? '—' : Math.round(v) + ' ngày', true)}
     <div class="verdict">${qsAll.length ? `Trên ${qsAll.length} câu hỏi: ORION <b class="g">tốt hơn ở ${better}</b> · <b class="r">kém hơn ở ${worse}</b> · ngang nhau ở ${qsAll.length - better - worse}` : ''}</div></div>`;
 
@@ -438,12 +471,12 @@ function compare() {
   // 3. Đối đầu theo vị
   const fl = {}; smp.forEach(s => { const k = flvKey(s.flavor), side = isO(s) ? 'o' : 'c'; ((fl[k] = fl[k] || { o: {}, c: {} })[side][s.brand + ' · ' + s.flavor] = 1); });
   const pairs = Object.entries(fl).filter(([, v]) => Object.keys(v.o).length && Object.keys(v.c).length).map(([k, v]) => {
-    const xo = O.filter(x => flvKey(x.s.flavor) === k), xc = C.filter(x => flvKey(x.s.flavor) === k); return { k, v, o: stat(xo), c: stat(xc), to: topTag(xo), tc: topTag(xc) }; })
+    const xo = O.filter(x => flvKey(x.s.flavor) === k), xc = C.filter(x => flvKey(x.s.flavor) === k); return { k, v, o: Object.assign(stat(xo), { sc: wAvg(xo) }), c: Object.assign(stat(xc), { sc: wAvg(xc) }), to: topTag(xo), tc: topTag(xc) }; })
     .filter(p => p.o.n && p.c.n).sort((a, b) => (b.o.p - b.c.p) - (a.o.p - a.c.p));
   const solo = Object.entries(fl).filter(([, v]) => !(Object.keys(v.o).length && Object.keys(v.c).length)).flatMap(([, v]) => Object.keys(v.o).concat(Object.keys(v.c)));
   const pm = Math.max(10, ...pairs.flatMap(p => [p.o.p, p.c.p]));
   const line = (cls, name, st, tag) => `<div class="fl ${cls}"><div class="fn"><b>${esc(name)}</b><span>${f0(st.p)}</span></div><div class="fb"><i style="width:${(st.p / pm * 100).toFixed(1)}%"></i></div>
-    <small>${st.b}/${st.n} câu có vấn đề · điểm TB ${f1(st.sc)}${tag ? ` · hay gặp: ${esc(tag)}` : ''}</small></div>`;
+    <small>${st.b}/${st.n} câu có vấn đề · điểm có trọng số ${f1(st.sc)}${tag ? ` · hay gặp: ${esc(tag)}` : ''}</small></div>`;
   const flav = pairs.length ? `<div class="card"><h2>Đối đầu theo vị</h2><p class="sub">Ghép vị tương đương giữa ORION và đối thủ · cặp ORION kém nhất ở trên</p><div class="pairs">
     ${pairs.map(p => `<div class="pair"><div class="ph"><b>${esc(p.k)}</b>${dTag(p.o.p, p.c.p)}</div>${line('o', Object.keys(p.v.o).join(', '), p.o, p.to)}${line('c', Object.keys(p.v.c).join(', '), p.c, p.tc)}</div>`).join('')}</div>
     ${solo.length ? `<p class="note" style="text-align:left">Chưa có vị tương ứng để so: ${esc(solo.join(' · '))}</p>` : ''}</div>` : '';
@@ -691,15 +724,17 @@ const stPill = a => `<span class="spill s${Math.max(0, IST.indexOf(a.status))}">
 const issH = g => `<table class="iq2"><tbody>${g.what.map((w, i) => `${i === 0 || g.what[i - 1].g !== w.g ? `<tr class="gh"><td colspan="3">${esc(ig(w.g))}</td></tr>` : ''}<tr><td class="q">${esc(iq(w.q).replace(/\?$/, ''))}</td><td class="p">${esc((w.tags || []).map(it).join(', ') || '—')}</td><td class="n">${esc(w.note || '')}</td></tr>`).join('')}</tbody></table>`;
 // 16/11 v3: cột Mẫu (bộ phận đánh giá nằm dưới) · cột cuối gộp Nguyên nhân nghi ngờ · Giải pháp tạm thời · Bộ phận xử lý
 // 20/11 v2: điểm TB thang 9 như khảo sát (1 tốt nhất, 9 kém nhất; 1–3 xanh · 4–6 vàng · 7–9 đỏ), lấy từ dữ liệu Report cùng tháng
-const SC_G = [['Ngoại quan', 'Ngoại quan', '외관'], ['Cấu trúc', 'Cấu trúc', '식감'], ['Hương vị', 'Hương vị', '맛'], ['Bao bì', 'Bao bì', '포장']];
+// 30/11: 4 nhóm theo bảng trọng số (Bao bì gồm cả In ấn), kèm % trọng số; điểm tổng = điểm có trọng số
+const SC_G = [['Bao bì', 'Bao bì', '포장'], ['Ngoại quan', 'Ngoại quan', '외관'], ['Cấu trúc', 'Cấu trúc', '식감'], ['Hương vị', 'Hương vị', '맛']];
 function sampleScores(sid) {
   if (!R || !R.extra || (IL && R.cycle !== IL.cycle)) return null;
   const xs = R.extra.filter(x => x.sampleId === sid && typeof x.score === 'number');
-  return SC_G.map(([g]) => { const v = xs.filter(x => x.group === g).map(x => x.score); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; });
+  if (!xs.length) return null;
+  return wScore(xs, (R.samples || []).find(s => s.id === sid));
 }
 const scC = v => v == null ? 'na' : v < 3.5 ? 'ok' : v < 6.5 ? 'md' : 'lo';
-const scoreH = sid => { const s = sampleScores(sid); if (!s) return '';
-  return `<small class="lb2 mt">${L2('Điểm TB (thang 9)', '평균 점수 (9점)')}</small><div class="scg">${SC_G.map(([, vi, ko], i) => `<div class="sci"><span>${esc(L2(vi, ko))}</span><b class="${scC(s[i])}">${s[i] == null ? '–' : s[i].toFixed(1)}</b><i><u class="${scC(s[i])}" style="width:${s[i] == null ? 0 : (s[i] / 9 * 100).toFixed(0)}%"></u></i></div>`).join('')}</div>${(v => v.length ? (a => `<div class="sct"><span>${L2('Điểm TB mẫu', '샘플 평균')}</span><b class="${scC(a)}">${a.toFixed(1)}</b><small>/ 9 · ${L2('1 tốt nhất', '1점 최상')}</small></div>`)(v.reduce((x, y) => x + y, 0) / v.length) : '')(s.filter(x => x != null))}`; };
+const scoreH = sid => { const r = sampleScores(sid); if (!r) return ''; const s = r.g;
+  return `<small class="lb2 mt">${L2('Điểm TB (thang 9) · trọng số', '평균 점수 (9점) · 가중치')}</small><div class="scg">${SC_G.map(([, vi, ko], i) => `<div class="sci"><span>${esc(L2(vi, ko))} <em class="wt">${r.w[i]}%</em></span><b class="${scC(s[i])}">${s[i] == null ? '–' : s[i].toFixed(1)}</b><i><u class="${scC(s[i])}" style="width:${s[i] == null ? 0 : (s[i] / 9 * 100).toFixed(0)}%"></u></i></div>`).join('')}</div>${r.v != null ? `<div class="sct"><span>${L2('Điểm có trọng số', '가중 점수')}</span><b class="${scC(r.v)}">${r.v.toFixed(1)}</b><small>/ 9 · ${L2('1 tốt nhất', '1점 최상')}${r.ok ? '' : ' · ' + L2('chưa có trọng số, tính đều', '가중치 없음')}</small></div>` : `<div class="sct"><span>${L2('Điểm có trọng số', '가중 점수')}</span><b class="na">–</b><small>${L2('chưa đủ nhóm để tính', '항목 부족')}</small></div>`}`; };
 const sampleCell = (g, web) => `<b>${esc(g.sampleId)}</b><span class="skl">${esc(g.sku)}</span>${g.mfd ? `<small>${L2('NSX', '제조일')} ${dmy(g.mfd)}</small>` : ''}<span class="facn ${g.fac ? 'f' + g.fac : 'fc'}">${esc(facName(g.fac))}</span>
   <small class="lb2 mt">${L2('Bộ phận đánh giá', '평가 부서')}</small>${web ? g.from.map(d => `<span class="dtag">${esc(idp(d))}</span>`).join('') : `<span class="fromp">${esc(g.from.map(idp).join(', '))}</span>`}${scoreH(g.sampleId)}`;
 const actCell = (g, web) => `<small class="lb2">${L2('Nguyên nhân nghi ngờ', '추정 원인')}</small><p>${g.cause.length ? esc(g.cause.map(ic).join(', ')) : `<span class="mut">${L2('Chưa ghi', '미입력')}</span>`}</p>
@@ -876,15 +911,15 @@ function render() {
 
   // 4. Theo SKU: số lượt, số lượt có vấn đề từng tiêu chí, điểm tổng thể TB (1 tốt → 9 kém), so với đối thủ
   const rows = Object.values(skus).map(({ s }) => {
-    const es = evals.filter(e => skuKey(e.s) === skuKey(s)), sc = es.map(e => +e.mqm).filter(v => v > 0);
+    const es = evals.filter(e => skuKey(e.s) === skuKey(s)), ws = wAvg(extra.filter(x => x.s && skuKey(x.s) === skuKey(s) && +x.score > 0));
     const vs = count(es.map(e => e.vs).filter(Boolean))[0];
-    return { s, es, avg: sc.length ? (sc.reduce((a, b) => a + b, 0) / sc.length).toFixed(1) : '—', vs: vs ? vs[0] : '—', nb: es.filter(e => e.issue === 'Y').length };
+    return { s, es, avg: ws == null ? '—' : ws.toFixed(1), vs: vs ? vs[0] : '—', nb: es.filter(e => e.issue === 'Y').length };
   }).filter(r => r.es.length).sort((a, b) => b.nb - a.nb || b.es.length - a.es.length);
   const table = `<div class="scroll"><table class="tbl"><thead><tr><th>SKU</th><th class="c">Lượt</th>${ATTRS.map(([, n]) => `<th class="c">${n}</th>`).join('')}<th class="c">Điểm TB</th><th>So đối thủ</th></tr></thead><tbody>
     ${rows.map(r => `<tr><td class="sku"><span class="orig">${r.s.origin === 'ORION' ? 'ORION' : 'ĐỐI THỦ'}</span><br><b>${esc(r.s.brand)} · ${esc(r.s.flavor)}</b><small>${esc(r.s.sku)}</small></td><td class="c">${r.es.length}</td>
       ${ATTRS.map(([k]) => { const n = r.es.filter(e => bad(e, k)).length; return `<td class="c"><span class="dot ${n ? 'bad' : ''}">${n || '–'}</span></td>`; }).join('')}
       <td class="c">${r.avg}</td><td>${esc(r.vs)}</td></tr>`).join('')}</tbody></table></div>
-    <p class="note">Số trong ô = số lượt ghi "Có vấn đề" ở tiêu chí đó · Điểm TB là điểm tổng thể tham khảo, 1 tốt → 9 kém</p>`;
+    <p class="note">Số trong ô = số lượt ghi "Có vấn đề" ở tiêu chí đó · Điểm TB là điểm có trọng số theo bảng sản phẩm (Bao bì · Ngoại quan · Cấu trúc · Hương vị), thang 9, 1 tốt → 9 kém</p>`;
 
   // 5. Ghi nhận vấn đề (mới nhất trước)
   const list = iss.slice().sort((a, b) => String(b.at).localeCompare(String(a.at))).map(e => `<div class="iss"><div class="top"><b>${esc(e.s.brand)} · ${esc(e.s.flavor)} <span>${esc(e.s.sku)}</span></b><span>${esc(e.dept)} · mẫu ${esc(e.sampleId)} · NSX ${dmy(e.s.mfd)}</span></div>
