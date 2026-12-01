@@ -411,7 +411,9 @@ function wScore(xs, s) {
   // chỉ tính khi đủ điểm mọi nhóm có trọng số > 0 (mẫu chỉ chấm bao bì thì không có điểm tổng, tránh 5% bao bì thành 100%)
   const full = g.every((v, i) => v != null || !w[i]);
   g.forEach((v, i) => { if (v != null && w[i] > 0) sv += v * w[i]; });
-  return { g, w, ok: !!wtOf(s), full, v: full ? sv / w.reduce((a, b) => a + b, 0) : null };
+  // 01/12 (anh Thái, bảng tính điểm): mẫu phạm lỗi Cấu trúc hoặc Hương vị (điểm TB nhóm ≥ 4) → điểm tổng +1 (tối đa 9)
+  const pen = full && (g[2] >= 4 || g[3] >= 4) ? 1 : 0;
+  return { g, w, ok: !!wtOf(s), full, pen, v: full ? Math.min(9, sv / w.reduce((a, b) => a + b, 0) + pen) : null };
 }
 // điểm có trọng số của 1 nhóm mẫu = TB điểm có trọng số từng mẫu
 const wAvg = xs => { const by = {}; xs.forEach(x => { const id = x.sampleId; (by[id] = by[id] || { s: x.s, xs: [] }).xs.push(x); });
@@ -452,7 +454,7 @@ function compare() {
   const duel = `<div class="card duel"><div class="dh"><div class="side o"><small>ORION</small><b>${esc(nm(1, cO))}</b><span>${mO.length} mẫu · ${eO.length} lượt chấm</span></div><div class="vs">VS</div>
       <div class="side c"><small>ĐỐI THỦ</small><b>${esc(nm(0, cC))}</b><span>${mC.length} mẫu · ${eC.length} lượt chấm</span></div></div>
     ${row('% câu trả lời "Có vấn đề"', 'thấp hơn = tốt hơn · chỉ số chính', sO.p, sC.p, f0, true)}
-    ${row('Điểm có trọng số', 'thang 9 · 1 tốt → 9 kém · theo bảng trọng số sản phẩm', wAvg(O), wAvg(C), f1, true)}
+    ${row('Điểm có trọng số', 'thang 9 · 1 tốt → 9 kém · theo bảng trọng số sản phẩm · +1 nếu Cấu trúc / Hương vị ≥ 4', wAvg(O), wAvg(C), f1, true)}
     ${row('Tuổi sản phẩm khi mua', 'ngày từ NSX · thấp hơn = tươi hơn', aO, aC, v => v == null ? '—' : Math.round(v) + ' ngày', true)}
     <div class="verdict">${qsAll.length ? `Trên ${qsAll.length} câu hỏi: ORION <b class="g">tốt hơn ở ${better}</b> · <b class="r">kém hơn ở ${worse}</b> · ngang nhau ở ${qsAll.length - better - worse}` : ''}</div></div>`;
 
@@ -734,7 +736,7 @@ function sampleScores(sid) {
 }
 const scC = v => v == null ? 'na' : v < 3.5 ? 'ok' : v < 6.5 ? 'md' : 'lo';
 const scoreH = sid => { const r = sampleScores(sid); if (!r) return ''; const s = r.g;
-  return `<small class="lb2 mt">${L2('Điểm TB (thang 9) · trọng số', '평균 점수 (9점) · 가중치')}</small><div class="scg">${SC_G.map(([, vi, ko], i) => `<div class="sci"><span>${esc(L2(vi, ko))} <em class="wt">${r.w[i]}%</em></span><b class="${scC(s[i])}">${s[i] == null ? '–' : s[i].toFixed(1)}</b><i><u class="${scC(s[i])}" style="width:${s[i] == null ? 0 : (s[i] / 9 * 100).toFixed(0)}%"></u></i></div>`).join('')}</div>${r.v != null ? `<div class="sct"><span>${L2('Điểm có trọng số', '가중 점수')}</span><b class="${scC(r.v)}">${r.v.toFixed(1)}</b><small>/ 9 · ${L2('1 tốt nhất', '1점 최상')}${r.ok ? '' : ' · ' + L2('chưa có trọng số, tính đều', '가중치 없음')}</small></div>` : `<div class="sct"><span>${L2('Điểm có trọng số', '가중 점수')}</span><b class="na">–</b><small>${L2('chưa đủ nhóm để tính', '항목 부족')}</small></div>`}`; };
+  return `<small class="lb2 mt">${L2('Điểm TB (thang 9) · trọng số', '평균 점수 (9점) · 가중치')}</small><div class="scg">${SC_G.map(([, vi, ko], i) => `<div class="sci"><span>${esc(L2(vi, ko))} <em class="wt">${r.w[i]}%</em></span><b class="${scC(s[i])}">${s[i] == null ? '–' : s[i].toFixed(1)}</b><i><u class="${scC(s[i])}" style="width:${s[i] == null ? 0 : (s[i] / 9 * 100).toFixed(0)}%"></u></i></div>`).join('')}</div>${r.v != null ? `<div class="sct"><span>${L2('Điểm có trọng số', '가중 점수')}</span><b class="${scC(r.v)}">${r.v.toFixed(1)}</b><small>/ 9 · ${L2('1 tốt nhất', '1점 최상')}${r.pen ? ' · ' + L2('+1 vì Cấu trúc / Hương vị ≥ 4', '식감/맛 4점 이상 +1') : ''}${r.ok ? '' : ' · ' + L2('chưa có trọng số, tính đều', '가중치 없음')}</small></div>` : `<div class="sct"><span>${L2('Điểm có trọng số', '가중 점수')}</span><b class="na">–</b><small>${L2('chưa đủ nhóm để tính', '항목 부족')}</small></div>`}`; };
 const sampleCell = (g, web) => `<b>${esc(g.sampleId)}</b><span class="skl">${esc(g.sku)}</span>${g.mfd ? `<small>${L2('NSX', '제조일')} ${dmy(g.mfd)}</small>` : ''}<span class="facn ${g.fac ? 'f' + g.fac : 'fc'}">${esc(facName(g.fac))}</span>
   <small class="lb2 mt">${L2('Bộ phận đánh giá', '평가 부서')}</small>${web ? g.from.map(d => `<span class="dtag">${esc(idp(d))}</span>`).join('') : `<span class="fromp">${esc(g.from.map(idp).join(', '))}</span>`}${scoreH(g.sampleId)}`;
 const actCell = (g, web) => `<small class="lb2">${L2('Nguyên nhân nghi ngờ', '추정 원인')}</small><p>${g.cause.length ? esc(g.cause.map(ic).join(', ')) : `<span class="mut">${L2('Chưa ghi', '미입력')}</span>`}</p>
