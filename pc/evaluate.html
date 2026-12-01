@@ -171,7 +171,7 @@ details.ref .scale { margin: 8px 0 0; } .scale.ref button { height: 36px; font-s
 // Dữ liệu ghi vào Google Sheet "MQM 1A - Đánh giá mẫu" qua Apps Script (Api.gs), gọi không kèm tài khoản Google.
 // Nút VI / 한국어 chỉ đổi chữ hiển thị; giá trị ghi vào Sheet (tên lỗi, so với đối thủ) giữ nguyên để bảng tổng hợp không lẫn 2 thứ tiếng.
 // Bộ phận chấm. Chuyên môn (EXPERT) mới ghi nguyên nhân & giải pháp tạm thời; bộ phận khác chỉ trả lời câu hỏi (anh Thái 05/11/2026)
-const DEPTS = ['FQS', 'R&D', 'MKT', 'PI', 'Design', 'ENG', 'Pro', 'QA', 'Sales', 'SCM', 'PUR', 'Khác'];
+const DEPTS = ['FQS', 'R&D', 'MKT', 'PI', 'Design', 'ENG', 'Pro', 'Sales', 'SCM', 'PUR', 'Khác'];   // 01/12 (anh Thái): bỏ QA khỏi đánh giá
 // Nhóm chuyên gia (anh Thái 10/11): MKT, PI, Design, R&D — chỉ nhóm này ghi nguyên nhân & giải pháp (nhận định chung)
 const EXPERT = ['MKT', 'PI', 'Design', 'R&D'];
 // Tab đánh giá theo bộ phận: MKT 2 tab (Bao bì + Cảm quan) · PI, Design: Bao bì · R&D và bộ phận khác: Cảm quan
@@ -232,7 +232,7 @@ const I18N = {
     scoreNote: 'Điểm không quan trọng do số lượng người chấm không nhiều, Nhận xét mới có giá trị.', qWord: 'câu', photoT: 'Ảnh minh chứng', photoBtn: 'Chụp ảnh minh chứng', photoMax: 'Tối đa 3 ảnh',
     noQ: m => `Chưa có câu hỏi đánh giá cho ${m}. Chờ RD / MKT / FQS setup xong.`, qHint: 'Từ ngoài vào trong: nhìn bao bì, in ấn trước rồi mới mở gói xem ngoại quan, cấu trúc, hương vị.',
     qFor: (d, gs) => `${d} chấm câu hỏi: ${gs.join(' · ')}`, month: 'Tháng',
-    solution: 'Giải pháp tạm thời *', solutionPh: 'VD: QA kiểm lực seal lô 09/2026; SCM kiểm kho NPP…', owners: 'Bộ phận nên xử lý *', overall: 'Chung', mqmRef: 'Điểm tổng thể (tham khảo)',
+    solution: 'Giải pháp tạm thời *', solutionPh: 'VD: Production kiểm lực seal lô 09/2026; SCM kiểm kho NPP…', owners: 'Bộ phận nên xử lý *', overall: 'Chung', mqmRef: 'Điểm tổng thể (tham khảo)',
     need: 'Còn thiếu: ', nAttr: n => `${n} mục chưa chọn Ổn / Có vấn đề`, nDesc: 'mô tả', nCause: 'nguyên nhân', nSol: 'giải pháp', nOwner: 'bộ phận xử lý', ready: 'Sẵn sàng lưu',
     allOk: 'Tất cả ổn', cause: {}, owner: {}, brandsTitle: 'Brand phụ trách', subBrands: 'Chỉ mẫu của các brand này hiện trong danh sách của bạn.',
     logout: 'Đăng xuất', logoutArm: 'Bấm lần nữa để đăng xuất', loggedOut: 'Đã đăng xuất. Người khác nhập tên, bộ phận, brand để chấm.',
@@ -265,7 +265,7 @@ const I18N = {
     scoreNote: '평가자 수가 많지 않아 점수보다 의견이 중요합니다.', qWord: '문항', photoT: '증빙 사진', photoBtn: '증빙 사진 촬영', photoMax: '최대 3장',
     noQ: m => `${m} 평가 질문이 아직 없습니다. RD / MKT / FQS setup을 기다려 주세요.`, qHint: '바깥에서 안으로: 포장 · 인쇄를 먼저 보고, 개봉 후 외관 · 식감 · 맛.',
     qFor: (d, gs) => `${d} 평가 질문: ${gs.join(' · ')}`, month: '월',
-    solution: '대책 제안 *', solutionPh: '예: QA 09/2026 로트 실링 점검; SCM 대리점 창고 점검…', owners: '처리 부서 *', overall: '종합', mqmRef: '종합 점수 (참고)',
+    solution: '대책 제안 *', solutionPh: '예: 생산 09/2026 로트 실링 점검; SCM 대리점 창고 점검…', owners: '처리 부서 *', overall: '종합', mqmRef: '종합 점수 (참고)',
     need: '미입력: ', nAttr: n => `${n}개 항목 이상 없음 / 문제 있음 미선택`, nDesc: '서술', nCause: '원인', nSol: '대책', nOwner: '처리 부서', ready: '저장 준비 완료',
     allOk: '모두 이상 없음',
     cause: { 'Nguyên liệu': '원료', 'Phụ liệu / bao bì': '부자재 / 포장재', 'Process sản xuất': '생산 공정', 'Bảo quản kho nhà máy': '공장 창고 보관', 'Nhà cung cấp': '협력사',

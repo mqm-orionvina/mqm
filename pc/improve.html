@@ -408,6 +408,7 @@ function mailPanel(todo) {
   return `<section class="mp">${head}
     <div class="mp-tabs">${ds.map(x => `<button class="${x.dept === g.dept ? 'on' : ''}" data-mpd="${esc(x.dept)}">${esc(x.dept)}<small>${mailOf(p, x).n}</small></button>`).join('')}</div>
     <div class="mp-f"><span>Email</span><div class="mp-subj">${m.to ? esc(m.to) : '<i style="color:#999">Chưa có email của bộ phận này, FQS nhập theo danh sách của FQS</i>'}</div><button class="btn gray sm" data-cp="to" ${m.to ? '' : 'disabled'}>Sao chép</button></div>
+    <div class="mp-f"><span>CC</span><div class="mp-subj">${m.cc ? esc(m.cc) : '<i style="color:#999">Chưa cài CC</i>'}</div><button class="btn gray sm" data-cp="cc" ${m.cc ? '' : 'disabled'}>Sao chép</button></div>
     <div class="mp-f"><span>Tiêu đề</span><div class="mp-subj">${esc(m.subject)}</div><button class="btn gray sm" data-cp="subj">Sao chép</button></div>
     <div class="mp-f top"><span>Nội dung</span><div class="mp-body">${m.html}</div><button class="btn gray sm" data-cp="body">Sao chép</button></div>
     <div class="mp-act"><small>Hạn xử lý ${dmy(p.deadline)} · ${m.n} vấn đề · link riêng của ${esc(g.dept)}</small><button class="btn" data-mark="${esc(g.dept)}">✓ Đã gửi cho ${esc(g.dept)}</button></div></section>`;
@@ -420,6 +421,8 @@ const OWN_T = { 'Đốm đen': 'Agro', 'Khoai xanh': 'Agro', 'Cấu trúc bột'
 const OWN_G = { 'In ấn': 'PI' };
 const OWN_C = { 'Vận chuyển': 'SCM', 'Kho NPP / đại lý': 'SCM', 'Trưng bày / điểm bán': 'Sales', 'Thị trường / thời tiết': 'Sales', 'Nhà cung cấp': 'PUR' };
 const OWN_CI = { 'Process sản xuất': PRO_D, 'Bảo quản kho nhà máy': PRO_D, 'Nguyên liệu': 'Agro', 'Phụ liệu / bao bì': 'PI' };
+const KO_GR = { 'Bao bì': '포장', 'In ấn': '인쇄', 'Ngoại quan': '외관', 'Cấu trúc': '식감', 'Hương vị': '맛', 'Nguyên nhân': '원인' };
+const koG = s => s.replace(/^([^:]+)/, g => KO_GR[g] ? `${g} (${KO_GR[g]})` : g);   // "Ngoại quan: …" → "Ngoại quan (외관): …"
 function mailOf(p, g) {
   const mon = PC.monthLabel(p.cycle), items = g.items.map(id => I.confirmed.find(x => x.iid === id)).filter(Boolean);
   // 01/12 (anh Thái): gom theo SKU; mỗi nhóm (Ngoại quan, Hương vị…) tính 1 vấn đề dù nhiều phản hồi
@@ -443,27 +446,42 @@ function mailOf(p, g) {
   const fris = (() => { const out = [], end = new Date(p.deadline + 'T12:00:00'), d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + 1);
     while (d <= end) { if (d.getDay() === 5) out.push(`${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`); d.setDate(d.getDate() + 1); } return out; })();
   const friTxt = `FQS sẽ kiểm tra tiến độ vào thứ 6 hằng tuần${fris.length ? ' (' + fris.join(', ') + ')' : ''} để làm báo cáo tiến độ. Vui lòng cập nhật tiến độ trên link trước thứ 6.`;
+  // 01/12 (anh Thái): thêm bản tiếng Hàn bên dưới
+  const [yy, mm] = String(p.cycle).split('-'), monKo = `${yy}년 ${+mm}월`, dlKo = dmy(p.deadline);
+  const ko = { html: `<p>${esc(g.dept)} 부서 담당자님께,</p>
+<p>FQS는 ${monKo} 시장 샘플 평가에서 ${esc(g.dept)} 부서가 처리해야 할 문제 <b>${nIss}</b>건(SKU <b>${rows.length}</b>개)을 확인했습니다. 처리 기한: <b>${dlKo}</b> (4주).</p>
+<p>FQS는 매주 금요일${fris.length ? '(' + fris.join(', ') + ')' : ''} 진행 상황을 점검하여 진행 보고서를 작성합니다. 금요일 전까지 링크에서 진행 상황을 업데이트해 주시기 바랍니다.</p>
+<p>아래 링크에서 상세 내용을 확인하고 처리 상태(미처리 / 처리 중 / 처리 완료), 개선 결과 및 증빙 자료를 업데이트해 주십시오:<br><a href="${esc(g.url)}">개선 진행 현황 열기 · ${esc(g.dept)}</a><br><span style="font-size:12px;color:#666">${esc(g.dept)} 부서 전용 링크로, ${esc(g.dept)} 부서의 업무만 표시됩니다. 부서 외부로 전달하지 마십시오.</span></p>
+<p style="font-size:12px;color:#666">SKU별 결함 그룹(포장, 외관, 식감, 맛 등)은 응답 수와 관계없이 1건으로 집계합니다. 상세 내역은 위 표를 참고하십시오.</p>
+<p><i>참고: 현재 MQM 신규 프로세스를 테스트 중이며, PC(감자칩)에서 먼저 파일럿 진행 후 2027년 1월에 전사 적용 및 프로세스를 공지할 예정입니다.</i></p>
+<p>감사합니다.<br>FQS</p>` };
+  ko.text = ko.html.replace(/<br>/g, '\n').replace(/<\/p>\s*/g, '\n\n').replace(/<a href="([^"]+)">[^<]*<\/a>/g, '$1').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
   const html = `<p>Kính gửi bộ phận <b>${esc(g.dept)}</b>,</p>
 <p>FQS đã xác nhận <b>${nIss}</b> vấn đề trên <b>${rows.length}</b> SKU từ đánh giá mẫu thị trường ${esc(mon)} cần bộ phận xử lý. Hạn xử lý: <b>${dmy(p.deadline)}</b> (4 tuần).</p>
 <p>${esc(friTxt)}</p>
 <p>Vui lòng vào link dưới đây để xem chi tiết và cập nhật tiến độ xử lý (Chưa / Đang / Đã xử lý), kết quả cải tiến và evidence:<br><a href="${esc(g.url)}">Mở Tiến độ cải thiện · ${esc(g.dept)}</a><br><span style="font-size:12px;color:#666">Đây là link riêng của bộ phận ${esc(g.dept)}, chỉ hiển thị việc của bộ phận ${esc(g.dept)}. Vui lòng không chuyển tiếp ra ngoài bộ phận.</span></p>
-<table border="1" cellpadding="5" cellspacing="0" style="border-collapse:collapse;font-size:13px"><tr style="background:#f2f2f2"><th>#</th><th>SKU</th><th>Mẫu</th><th>Vấn đề (nhóm: lỗi)</th><th>Số phản hồi</th></tr>${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.sku)}</td><td style="white-space:nowrap">${r.ids.split(', ').map(esc).join('<br>')}</td><td>${r.iss.map(esc).join('<br>')}</td><td style="text-align:center">${r.resp}</td></tr>`).join('')}</table>
+<table border="1" cellpadding="5" cellspacing="0" style="border-collapse:collapse;font-size:13px"><tr style="background:#f2f2f2"><th>#</th><th>SKU</th><th>Mẫu<br>샘플</th><th>Vấn đề (nhóm: lỗi)<br>문제 (그룹: 결함)</th><th>Số phản hồi<br>응답 수</th></tr>${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.sku)}</td><td style="white-space:nowrap">${r.ids.split(', ').map(esc).join('<br>')}</td><td>${r.iss.map(s => esc(koG(s))).join('<br>')}</td><td style="text-align:center">${r.resp}</td></tr>`).join('')}</table>
 <p style="font-size:12px;color:#666">Mỗi nhóm lỗi (Bao bì, Ngoại quan, Cấu trúc, Hương vị…) của 1 SKU tính là 1 vấn đề, dù có nhiều phản hồi.</p>
 <p><i>Lưu ý: ${esc(PILOT_NOTE)}</i></p>
-<p>Trân trọng,<br>FQS</p>`;
-  const text = `Kính gửi bộ phận ${g.dept},\n\nFQS đã xác nhận ${nIss} vấn đề trên ${rows.length} SKU từ đánh giá mẫu thị trường ${mon} cần bộ phận xử lý. Hạn xử lý: ${dmy(p.deadline)} (4 tuần).\n\n${friTxt}\n\nVui lòng vào link dưới đây để xem chi tiết và cập nhật tiến độ xử lý (Chưa / Đang / Đã xử lý), kết quả cải tiến và evidence:\n${g.url}\n(Đây là link riêng của bộ phận ${g.dept}, chỉ hiển thị việc của bộ phận ${g.dept}. Vui lòng không chuyển tiếp ra ngoài bộ phận.)\n\n${rows.map((r, i) => `${i + 1}. ${r.sku} (${r.ids}) · ${r.resp} phản hồi\n   - ${r.iss.join('\n   - ')}`).join('\n')}\n\nLưu ý: ${PILOT_NOTE}\n\nTrân trọng,\nFQS`;
+<p>Trân trọng,<br>FQS</p>
+<hr style="border:0;border-top:1px solid #ccc;margin:18px 0">
+${ko.html}`;
+  const text = `Kính gửi bộ phận ${g.dept},\n\nFQS đã xác nhận ${nIss} vấn đề trên ${rows.length} SKU từ đánh giá mẫu thị trường ${mon} cần bộ phận xử lý. Hạn xử lý: ${dmy(p.deadline)} (4 tuần).\n\n${friTxt}\n\nVui lòng vào link dưới đây để xem chi tiết và cập nhật tiến độ xử lý (Chưa / Đang / Đã xử lý), kết quả cải tiến và evidence:\n${g.url}\n(Đây là link riêng của bộ phận ${g.dept}, chỉ hiển thị việc của bộ phận ${g.dept}. Vui lòng không chuyển tiếp ra ngoài bộ phận.)\n\n${rows.map((r, i) => `${i + 1}. ${r.sku} (${r.ids}) · ${r.resp} phản hồi\n   - ${r.iss.join('\n   - ')}`).join('\n')}\n\nLưu ý: ${PILOT_NOTE}\n\nTrân trọng,\nFQS\n\n----------\n\n${ko.text}`;
   const to = String(g.email || '').split(/[,;\s]+/).filter(Boolean).join('; ');   // Outlook tách người nhận bằng ";"
-  return { subject, html, text, n: nIss, to };
+  // 01/12: CC = phần chung cố định (Config improveCc) + sếp của bộ phận (Config improveCc:<bộ phận>) ở cuối
+  const cc = [...new Set(String((p.cc || '') + ';' + (g.ccDept || '')).split(/[,;\s]+/).filter(Boolean))].join('; ');
+  return { subject, html, text, n: nIss, to, cc };
 }
 async function copyMail(kind) {
   const p = MP.data, g = p && p.depts.find(x => x.dept === MP.sel); if (!g) return;
   const m = mailOf(p, g);
   try {
     if (kind === 'to') await navigator.clipboard.writeText(m.to);
+    else if (kind === 'cc') await navigator.clipboard.writeText(m.cc);
     else if (kind === 'subj') await navigator.clipboard.writeText(m.subject);
     else if (window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([`<div style="font-family:Arial;font-size:14px">${m.html}</div>`], { type: 'text/html' }), 'text/plain': new Blob([m.text], { type: 'text/plain' }) })]);
     else await navigator.clipboard.writeText(m.text);
-    toast(kind === 'to' ? 'Đã sao chép email người nhận' : kind === 'subj' ? 'Đã sao chép tiêu đề' : 'Đã sao chép nội dung · dán vào Outlook (Ctrl+V)');
+    toast(kind === 'to' ? 'Đã sao chép email người nhận' : kind === 'cc' ? 'Đã sao chép CC' : kind === 'subj' ? 'Đã sao chép tiêu đề' : 'Đã sao chép nội dung · dán vào Outlook (Ctrl+V)');
   } catch (e) { toast('Chưa sao chép được, hãy bôi đen và Ctrl+C'); }
 }
 async function markSent(dept, b) {
@@ -538,7 +556,7 @@ function progCard(it) {
       <div class="seg" data-st="${esc(it.aid)}">${STATUS.map((s, i) => `<button class="s${i} ${s === st ? 'on' : ''}" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>
       <div class="f2"><div><span class="lb">NGUYÊN NHÂN GỐC (ĐÃ XÁC ĐỊNH)</span><textarea data-f="rootFix" data-a="${esc(it.aid)}" placeholder="VD: lực seal máy đóng gói line 3 thấp hơn tiêu chuẩn">${esc(v.rootFix)}</textarea></div>
         <div><span class="lb">HÀNH ĐỘNG KHẮC PHỤC ĐÃ LÀM ${st === STATUS[2] ? '*' : ''}</span><textarea data-f="plan" data-a="${esc(it.aid)}" placeholder="VD: chỉnh nhiệt độ seal, kiểm 100% lô 10/2026">${esc(v.plan)}</textarea></div>
-        <div><span class="lb">BIỆN PHÁP PHÒNG NGỪA TÁI DIỄN</span><textarea data-f="prevent" data-a="${esc(it.aid)}" placeholder="VD: thêm bước kiểm lực seal đầu ca vào checklist QA">${esc(v.prevent)}</textarea></div>
+        <div><span class="lb">BIỆN PHÁP PHÒNG NGỪA TÁI DIỄN</span><textarea data-f="prevent" data-a="${esc(it.aid)}" placeholder="VD: thêm bước kiểm lực seal đầu ca vào checklist sản xuất">${esc(v.prevent)}</textarea></div>
         <div><span class="lb">NGƯỜI PHỤ TRÁCH</span><input class="in" data-f="owner" data-a="${esc(it.aid)}" value="${esc(v.owner)}" placeholder="Họ tên · bộ phận">
           <span class="lb">NGÀY HOÀN THÀNH (DỰ KIẾN / THỰC TẾ)</span><input class="in" type="date" data-f="doneDate" data-a="${esc(it.aid)}" value="${esc(v.doneDate)}"></div></div>
       <span class="lb">EVIDENCE (ẢNH / PDF)</span>
