@@ -406,37 +406,64 @@ function mailPanel(todo) {
   const g = ds.find(x => x.dept === MP.sel) || ds[0]; MP.sel = g.dept;
   const m = mailOf(p, g);
   return `<section class="mp">${head}
-    <div class="mp-tabs">${ds.map(x => `<button class="${x.dept === g.dept ? 'on' : ''}" data-mpd="${esc(x.dept)}">${esc(x.dept)}<small>${x.n}</small></button>`).join('')}</div>
+    <div class="mp-tabs">${ds.map(x => `<button class="${x.dept === g.dept ? 'on' : ''}" data-mpd="${esc(x.dept)}">${esc(x.dept)}<small>${mailOf(p, x).n}</small></button>`).join('')}</div>
+    <div class="mp-f"><span>Email</span><div class="mp-subj">${m.to ? esc(m.to) : '<i style="color:#999">Chưa có email của bộ phận này, FQS nhập theo danh sách của FQS</i>'}</div><button class="btn gray sm" data-cp="to" ${m.to ? '' : 'disabled'}>Sao chép</button></div>
     <div class="mp-f"><span>Tiêu đề</span><div class="mp-subj">${esc(m.subject)}</div><button class="btn gray sm" data-cp="subj">Sao chép</button></div>
     <div class="mp-f top"><span>Nội dung</span><div class="mp-body">${m.html}</div><button class="btn gray sm" data-cp="body">Sao chép</button></div>
-    <div class="mp-act"><small>Hạn xử lý ${dmy(p.deadline)} · ${g.n} vấn đề · link riêng của ${esc(g.dept)}</small><button class="btn" data-mark="${esc(g.dept)}">✓ Đã gửi cho ${esc(g.dept)}</button></div></section>`;
+    <div class="mp-act"><small>Hạn xử lý ${dmy(p.deadline)} · ${m.n} vấn đề · link riêng của ${esc(g.dept)}</small><button class="btn" data-mark="${esc(g.dept)}">✓ Đã gửi cho ${esc(g.dept)}</button></div></section>`;
 }
+// 01/12: bản sao bảng chia việc theo loại lỗi (Code.gs OWN_RULES / OWN_GROUP / OWN_CAUSE / OWN_CAUSE_IN) — đổi bên đó thì đổi cả ở đây
+const PRO_D = 'Production';   // 01/12: Production theo nhà máy của mẫu → Production MP / Production YP (proD)
+const proD = fac => /yên phong|^yp$/i.test(String(fac || '').trim()) ? 'Production YP' : 'Production MP';
+const OWN_T = { 'Đốm đen': 'Agro', 'Khoai xanh': 'Agro', 'Cấu trúc bột': 'Agro', 'Lát cắt không tròn tự nhiên': 'Agro',
+  'Mùi yếu': 'R&D', 'Yếu topnote': 'R&D', 'Mùi nhân tạo / hóa chất': 'R&D', 'Đắng chát': 'R&D', 'In lệch / mờ': 'PI' };   // còn lại → Production Potato
+const OWN_G = { 'In ấn': 'PI' };
+const OWN_C = { 'Vận chuyển': 'SCM', 'Kho NPP / đại lý': 'SCM', 'Trưng bày / điểm bán': 'Sales', 'Thị trường / thời tiết': 'Sales', 'Nhà cung cấp': 'PUR' };
+const OWN_CI = { 'Process sản xuất': PRO_D, 'Bảo quản kho nhà máy': PRO_D, 'Nguyên liệu': 'Agro', 'Phụ liệu / bao bì': 'PI' };
 function mailOf(p, g) {
   const mon = PC.monthLabel(p.cycle), items = g.items.map(id => I.confirmed.find(x => x.iid === id)).filter(Boolean);
-  const subject = `[MQM ORION VINA] ${mon} · ${g.dept}: ${g.n} vấn đề cần xử lý · hạn ${dmy(p.deadline)}`;
-  const rows = items.map(x => [x.sampleId, x.sku, (x.what || []).length + ' vấn đề']);
+  // 01/12 (anh Thái): gom theo SKU; mỗi nhóm (Ngoại quan, Hương vị…) tính 1 vấn đề dù nhiều phản hồi
+  const S = new Map(), GO = PC.GROUPS || [];
+  // chỉ giữ lỗi mà bộ phận này là bộ phận chính (bản sao OWN_RULES / OWN_GROUP trong Code.gs); bộ phận nhận theo nguyên nhân thì ghi nguyên nhân
+  const D = g.dept, add = (s, gn, t) => { if (!s.G.has(gn)) s.G.set(gn, new Set()); if (t) s.G.get(gn).add(t); };
+  items.forEach(x => { const k = x.sku || x.sampleId; if (!S.has(k)) S.set(k, { sku: k, ids: new Set(), n: 0, G: new Map() }); const s = S.get(k);
+    s.ids.add(x.sampleId); s.n++; let hit = false; const P = proD(x.fac), own = o => o === PRO_D ? P : o;
+    (x.what || []).forEach(w => { const ts = (w.tags || []).filter(Boolean);
+      if (!ts.length) { if (own(OWN_G[w.g] || PRO_D) === D) { add(s, w.g); hit = true; } return; }
+      ts.forEach(t => { if (own(OWN_T[t] || OWN_G[w.g] || PRO_D) === D) { add(s, w.g, t); hit = true; } }); });
+    const cs = (x.cause || []).filter(c => own(OWN_C[c] || OWN_CI[c]) === D);
+    if (cs.length && !hit) { s.C = s.C || new Set(); cs.forEach(c => s.C.add(c)); } });
+  S.forEach(s => { if (!s.G.size && s.C) s.C.forEach(c => add(s, 'Nguyên nhân', c)); });   // nguyên nhân chỉ ghi khi SKU không có lỗi nào của bộ phận
+  const rows = [...S.values()].map(s => { const gs = [...s.G].sort((a, b) => GO.indexOf(a[0]) - GO.indexOf(b[0]));
+    return { sku: s.sku, ids: [...s.ids].join(', '), n: gs.length, resp: s.n, iss: gs.map(([gn, ts]) => gn + (ts.size ? ': ' + [...ts].join(', ') : '')) }; })
+    .filter(r => r.n).sort((a, b) => b.n - a.n || b.resp - a.resp);
+  const nIss = rows.reduce((a, r) => a + r.n, 0);
+  const subject = `[MQM ORION VINA] ${mon} · ${g.dept}: ${nIss} vấn đề cần xử lý · hạn ${dmy(p.deadline)}`;
   // 27/11: 4 tuần xử lý, FQS kiểm tra tiến độ mỗi thứ 6 để làm báo cáo tiến độ
   const fris = (() => { const out = [], end = new Date(p.deadline + 'T12:00:00'), d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + 1);
     while (d <= end) { if (d.getDay() === 5) out.push(`${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`); d.setDate(d.getDate() + 1); } return out; })();
   const friTxt = `FQS sẽ kiểm tra tiến độ vào thứ 6 hằng tuần${fris.length ? ' (' + fris.join(', ') + ')' : ''} để làm báo cáo tiến độ. Vui lòng cập nhật tiến độ trên link trước thứ 6.`;
   const html = `<p>Kính gửi bộ phận <b>${esc(g.dept)}</b>,</p>
-<p>FQS đã xác nhận <b>${g.n}</b> vấn đề từ đánh giá mẫu thị trường ${esc(mon)} cần bộ phận xử lý. Hạn xử lý: <b>${dmy(p.deadline)}</b> (4 tuần).</p>
+<p>FQS đã xác nhận <b>${nIss}</b> vấn đề trên <b>${rows.length}</b> SKU từ đánh giá mẫu thị trường ${esc(mon)} cần bộ phận xử lý. Hạn xử lý: <b>${dmy(p.deadline)}</b> (4 tuần).</p>
 <p>${esc(friTxt)}</p>
 <p>Vui lòng vào link dưới đây để xem chi tiết và cập nhật tiến độ xử lý (Chưa / Đang / Đã xử lý), kết quả cải tiến và evidence:<br><a href="${esc(g.url)}">Mở Tiến độ cải thiện · ${esc(g.dept)}</a><br><span style="font-size:12px;color:#666">Đây là link riêng của bộ phận ${esc(g.dept)}, chỉ hiển thị việc của bộ phận ${esc(g.dept)}. Vui lòng không chuyển tiếp ra ngoài bộ phận.</span></p>
-<table border="1" cellpadding="5" cellspacing="0" style="border-collapse:collapse;font-size:13px"><tr style="background:#f2f2f2"><th>#</th><th>Mẫu</th><th>SKU</th><th>Số vấn đề</th></tr>${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</table>
+<table border="1" cellpadding="5" cellspacing="0" style="border-collapse:collapse;font-size:13px"><tr style="background:#f2f2f2"><th>#</th><th>SKU</th><th>Mẫu</th><th>Vấn đề (nhóm: lỗi)</th><th>Số phản hồi</th></tr>${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.sku)}</td><td style="white-space:nowrap">${r.ids.split(', ').map(esc).join('<br>')}</td><td>${r.iss.map(esc).join('<br>')}</td><td style="text-align:center">${r.resp}</td></tr>`).join('')}</table>
+<p style="font-size:12px;color:#666">Mỗi nhóm lỗi (Bao bì, Ngoại quan, Cấu trúc, Hương vị…) của 1 SKU tính là 1 vấn đề, dù có nhiều phản hồi.</p>
 <p><i>Lưu ý: ${esc(PILOT_NOTE)}</i></p>
 <p>Trân trọng,<br>FQS</p>`;
-  const text = `Kính gửi bộ phận ${g.dept},\n\nFQS đã xác nhận ${g.n} vấn đề từ đánh giá mẫu thị trường ${mon} cần bộ phận xử lý. Hạn xử lý: ${dmy(p.deadline)} (4 tuần).\n\n${friTxt}\n\nVui lòng vào link dưới đây để xem chi tiết và cập nhật tiến độ xử lý (Chưa / Đang / Đã xử lý), kết quả cải tiến và evidence:\n${g.url}\n(Đây là link riêng của bộ phận ${g.dept}, chỉ hiển thị việc của bộ phận ${g.dept}. Vui lòng không chuyển tiếp ra ngoài bộ phận.)\n\n${rows.map((r, i) => `${i + 1}. ${r[0]} · ${r[1]} · ${r[2]}`).join('\n')}\n\nLưu ý: ${PILOT_NOTE}\n\nTrân trọng,\nFQS`;
-  return { subject, html, text };
+  const text = `Kính gửi bộ phận ${g.dept},\n\nFQS đã xác nhận ${nIss} vấn đề trên ${rows.length} SKU từ đánh giá mẫu thị trường ${mon} cần bộ phận xử lý. Hạn xử lý: ${dmy(p.deadline)} (4 tuần).\n\n${friTxt}\n\nVui lòng vào link dưới đây để xem chi tiết và cập nhật tiến độ xử lý (Chưa / Đang / Đã xử lý), kết quả cải tiến và evidence:\n${g.url}\n(Đây là link riêng của bộ phận ${g.dept}, chỉ hiển thị việc của bộ phận ${g.dept}. Vui lòng không chuyển tiếp ra ngoài bộ phận.)\n\n${rows.map((r, i) => `${i + 1}. ${r.sku} (${r.ids}) · ${r.resp} phản hồi\n   - ${r.iss.join('\n   - ')}`).join('\n')}\n\nLưu ý: ${PILOT_NOTE}\n\nTrân trọng,\nFQS`;
+  const to = String(g.email || '').split(/[,;\s]+/).filter(Boolean).join('; ');   // Outlook tách người nhận bằng ";"
+  return { subject, html, text, n: nIss, to };
 }
 async function copyMail(kind) {
   const p = MP.data, g = p && p.depts.find(x => x.dept === MP.sel); if (!g) return;
   const m = mailOf(p, g);
   try {
-    if (kind === 'subj') await navigator.clipboard.writeText(m.subject);
+    if (kind === 'to') await navigator.clipboard.writeText(m.to);
+    else if (kind === 'subj') await navigator.clipboard.writeText(m.subject);
     else if (window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([`<div style="font-family:Arial;font-size:14px">${m.html}</div>`], { type: 'text/html' }), 'text/plain': new Blob([m.text], { type: 'text/plain' }) })]);
     else await navigator.clipboard.writeText(m.text);
-    toast(kind === 'subj' ? 'Đã sao chép tiêu đề' : 'Đã sao chép nội dung · dán vào Outlook (Ctrl+V)');
+    toast(kind === 'to' ? 'Đã sao chép email người nhận' : kind === 'subj' ? 'Đã sao chép tiêu đề' : 'Đã sao chép nội dung · dán vào Outlook (Ctrl+V)');
   } catch (e) { toast('Chưa sao chép được, hãy bôi đen và Ctrl+C'); }
 }
 async function markSent(dept, b) {
@@ -477,17 +504,24 @@ function touch(aid) { const it = GMAP[aid] || A.items.find(x => x.aid === aid); 
 // 27/11: mỗi bộ phận chỉ thấy dòng lỗi giao cho mình (w.own từ quy tắc chia việc); bộ phận nhận theo nguyên nhân (SCM / Sales / PUR) thấy cả mẫu
 function linesFor(it) {
   const all = it.detail || [], mine = all.filter(w => !w.own || w.own.includes(it.who));
-  return mine.length ? { lines: mine, byCause: false } : { lines: all, byCause: true };
+  const lf = mine.length ? { lines: mine, byCause: false } : { lines: all, byCause: true };
+  // 01/12 (anh Thái): mở bằng link riêng của bộ phận → chỉ thấy phần của bộ phận mình (bỏ lỗi / dòng giao bộ phận khác)
+  if (!deptOnly()) return lf;
+  return lf.byCause ? { lines: [], byCause: true }
+    : { lines: lf.lines.map(w => Object.assign({}, w, { sup: [], tags: (w.tags || []).filter(t => { const o = (w.tagOwn || {})[t]; return !o || o === it.who; }) })), byCause: false };
 }
+const deptOnly = () => !!(keyDept || (A && A.dept));
 function issueTable(it0) {
-  const lf = linesFor(it0), it = Object.assign({}, it0, { detail: lf.lines });
+  const lf = linesFor(it0);
+  const it = Object.assign({}, it0, { detail: lf.lines });
+  if (deptOnly() && lf.byCause) return `<div class="bycause">${esc(it.who)} nhận việc theo <b>nguyên nhân</b> người chấm chọn: <b>${esc(it0.cause || '—')}</b>. Kiểm tra phần liên quan của bộ phận.</div>`;
   const G = ['Bao bì', 'In ấn', 'Ngoại quan', 'Cấu trúc', 'Hương vị'], d = (it.detail || []).slice().sort((a, b) => (G.indexOf(a.g) < 0 ? 9 : G.indexOf(a.g)) - (G.indexOf(b.g) < 0 ? 9 : G.indexOf(b.g)));
   const rows = d.length ? d.map((w, i) => { const first = i === 0 || d[i - 1].g !== w.g, span = d.filter(x => x.g === w.g).length;
     const sup = (w.sup || []).filter(s => s !== it.who);
     return `<tr class="${first && i ? 'gstart' : ''}">${first ? `<td class="tg0" rowspan="${span}">${esc(w.g)}</td>` : ''}<td class="q0">${esc(w.q)}</td><td>${(w.tags || []).length ? w.tags.map(t => { const o = (w.tagOwn || {})[t]; return o && o !== it.who && !lf.byCause ? `<span class="otag" title="Bộ phận ${esc(o)} xử lý">${esc(t)} → ${esc(o)}</span>` : esc(t); }).join(', ') : '—'}${sup.length ? `<small class="sup">Phối hợp: ${esc(sup.join(', '))}</small>` : ''}</td><td class="nt0">${esc(w.note || '')}</td></tr>`; }).join('')
-    : `<tr><td colspan="4" style="white-space:pre-wrap">${esc(it.what)}</td></tr>`;
+    : `<tr><td colspan="4" style="white-space:pre-wrap">${esc(deptOnly() ? 'Xem nguyên nhân nghi ngờ bên dưới' : it.what)}</td></tr>`;
   const note = lf.byCause ? `<div class="bycause">${esc(it.who)} nhận việc theo <b>nguyên nhân</b> người chấm chọn (vận chuyển / kho NPP / điểm bán / thị trường / nhà cung cấp): kiểm tra phần liên quan, không xử lý lỗi sản xuất.</div>`
-    : (it0.detail || []).length > lf.lines.length ? `<div class="bycause soft">Chỉ hiện ${lf.lines.length}/${(it0.detail || []).length} dòng lỗi giao cho ${esc(it.who)}. Các dòng khác do bộ phận khác xử lý.</div>` : '';
+    : !deptOnly() && (it0.detail || []).length > lf.lines.length ? `<div class="bycause soft">Chỉ hiện ${lf.lines.length}/${(it0.detail || []).length} dòng lỗi giao cho ${esc(it.who)}. Các dòng khác do bộ phận khác xử lý.</div>` : '';
   return `${note}<table class="itab"><thead><tr><th>Nhóm</th><th>Câu hỏi</th><th>Vấn đề</th><th>Ghi chú người chấm</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 function progCard(it) {
@@ -566,7 +600,7 @@ function progSplit(xs) {
 const progList = () => { const pool = groupsOf(A.items).filter(x => !fDept || x.who === fDept); return pool.filter(x => fSt === 'all' || (fSt === 'late' ? late(x) : x.status === fSt)); };
 // RAW: mọi thông tin bộ phận đã điền (1 dòng / việc) để tự làm báo cáo
 async function progRaw() {
-  const pool = A.items.filter(x => !fDept || x.who === fDept), txt = it => (it.detail || []).map(w => `${w.g}: ${w.q}${(w.tags || []).length ? ' [' + w.tags.join(', ') + ']' : ''}${w.note ? ' – ' + w.note : ''}`).join('\n') || it.what || '';
+  const pool = A.items.filter(x => !fDept || x.who === fDept), txt = it => linesFor(it).lines.map(w => `${w.g}: ${w.q}${(w.tags || []).length ? ' [' + w.tags.join(', ') + ']' : ''}${w.note ? ' – ' + w.note : ''}`).join('\n') || (deptOnly() ? 'Theo nguyên nhân: ' + (it.cause || '') : it.what || '');
   const rows = [['Mã việc', 'Tháng', 'Mã mẫu', 'SKU', 'Bộ phận đánh giá', 'Vấn đề (câu hỏi · lỗi · ghi chú)', 'Số vấn đề', 'Nguyên nhân nghi ngờ', 'Giải pháp tạm thời đề xuất', 'Bộ phận xử lý', 'Hạn', 'Trạng thái', 'Quá hạn',
     'Nguyên nhân gốc (đã xác định)', 'Hành động khắc phục đã làm', 'Biện pháp phòng ngừa', 'Người phụ trách', 'Ngày hoàn thành', 'Số evidence', 'Link evidence', 'Số ảnh minh hoạ', 'Cập nhật lúc', 'Cập nhật bởi']]
     .concat(pool.map(it => [it.aid, A.cycle, it.sampleId, it.sku, it.from, txt(it), (it.detail || []).length, it.cause, it.suggest, it.who, dmy(it.when), it.status, late(it) ? 'Có' : '',
@@ -588,7 +622,7 @@ async function progPdf() {
   const imgs = (list, cls) => { const ps = (list || []).filter(p => PH[p.id]); return ps.length ? `<div class="pgrid c4 ${cls || ''}">${ps.map(p => `<img src="${PH[p.id]}" alt="">`).join('')}</div>` : ''; };
   const GO = ['Bao bì', 'In ấn', 'Ngoại quan', 'Cấu trúc', 'Hương vị'], gi = g => GO.indexOf(g) < 0 ? 9 : GO.indexOf(g);
   const iss = it => { const d = linesFor(it).lines.map((w, k) => [w, k]).sort((a, b) => gi(a[0].g) - gi(b[0].g) || a[1] - b[1]).map(z => z[0]); let g0 = null; return d.length ? `<table class="iq2"><tbody>${d.map(w => { const gh = w.g !== g0 ? `<tr class="gh"><td colspan="3">${esc(w.g)}</td></tr>` : ''; g0 = w.g;
-    return `${gh}<tr><td class="q">${esc(String(w.q).replace(/\?$/, ''))}</td><td class="p">${esc((w.tags || []).join(', ') || '—')}</td><td class="n">${esc(w.note || '')}</td></tr>`; }).join('')}</tbody></table>` : `<p>${esc(it.what || '')}</p>`; };
+    return `${gh}<tr><td class="q">${esc(String(w.q).replace(/\?$/, ''))}</td><td class="p">${esc((w.tags || []).join(', ') || '—')}</td><td class="n">${esc(w.note || '')}</td></tr>`; }).join('')}</tbody></table>` : `<p>${esc(deptOnly() ? 'Theo nguyên nhân: ' + (it.cause || '') : it.what || '')}</p>`; };
   const kv = (k, v) => `<p class="kv2"><span class="lb2">${k}</span> ${v ? esc(v) : '<span class="mut">Chưa ghi</span>'}</p>`;
   const row = (it, i) => `<tr><td class="c">${i + 1}</td>
     <td><b>${esc(it.sampleId)}</b><span class="skl">${esc(it.sku || '')}</span><small class="lb2 mt">Bộ phận đánh giá</small><span class="skl">${esc(it.from || '—')}</span>
