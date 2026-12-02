@@ -281,7 +281,7 @@ body.a4on { overflow: hidden; }
 <div class="lay"><aside class="side" id="side"></aside><div class="col">
 <header class="head"><div class="k">MQM ORION VINA · REPORT</div><h1 id="h1">Kết quả đánh giá</h1><p id="sub">Fact từ các lượt đánh giá của chu kỳ hiện tại. Ai cũng xem được.</p></header>
 <main class="wrap" id="app"><div class="card empty">Đang tải…</div></main></div></div>
-<script src="pc.js?v=20261202a"></script>
+<script src="pc.js?v=20261202b"></script>
 <script>
 // MQM ORION VINA · Report: chỉ Fact (đếm, tỉ lệ, lỗi gặp nhiều, ghi nhận vấn đề). Deepdive làm sau.
 // Dữ liệu từ API report: mẫu đăng ký, lượt chấm (chỉ bộ phận, không có tên người chấm), câu trả lời câu hỏi chu kỳ.
@@ -352,7 +352,7 @@ function endCard() {
     <a class="btn" href="improve.html" style="text-decoration:none">Mở Cải thiện →</a></div></div>`;
 }
 async function endFlow() {
-  if (!PC.can('register')) { if (PC.user()) PC.logout(); const u = await PC.login('Đăng nhập để kết thúc đánh giá'); if (!u) return; if (!PC.can('register', u)) return toastMsg('Tài khoản này không có quyền kết thúc đánh giá.'); PC.bar($('#pcbar'), 'Report'); }
+  if (!PC.can('register')) return toastMsg('Tài khoản này không có quyền kết thúc đánh giá.');
   const b = $('#endBtn'); b.disabled = true; b.textContent = 'Đang tổng hợp…';
   try {
     const p = await PC.post('endCycle', { send: false, cycle: R.cycle }); if (!p.ok) throw new Error(p.error);
@@ -958,7 +958,7 @@ async function load(c) {
 }
 (async () => {
   // 27/11 (anh Thái): Report chỉ dành cho người đã đăng nhập; vào đánh giá không đăng nhập thì chỉ thấy Đánh giá
-  if (!PC.user()) { const u = await PC.login('Đăng nhập để xem Report'); if (!u) { location.href = './'; return; } }
+  if (!PC.user()) return PC.toGate();   // 02/12: đăng nhập 1 lần ở màn hình đầu
   PC.bar($('#pcbar'), 'Report');
   if (location.hash === '#cai-thien') { big = 'imp'; try { sessionStorage.setItem('mqm-rep-big', big); } catch (e) {} }   // link thẳng tới Danh sách cải thiện
   renderSide(); render();

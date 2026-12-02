@@ -93,7 +93,7 @@ html, body { margin: 0; background: #fff; color: var(--ink); font: 16px/1.45 "Se
 </section>
 
 
-<script src="pc.js?v=20261202a"></script>
+<script src="pc.js?v=20261202b"></script>
 <script>
 const $ = s => document.querySelector(s);
 $('#logo').innerHTML = PC_LOGO;
@@ -125,21 +125,20 @@ function renderGate() {
   $('#goEval').onclick = () => { try { sessionStorage.setItem('mqmEvalOnly', '1'); } catch (e) {} };
   f.onsubmit = async e => {
     e.preventDefault(); err.hidden = true; const b = f.querySelector('.gmain'); b.disabled = true; b.textContent = 'Đang đăng nhập…';
-    try { const r = await PC.post('login', { user: f.user.value, pin: f.pin.value }); if (!r.ok) throw new Error(r.error); PC.save(r.token, r.user); renderMe(); }
+    try { const r = await PC.post('login', { user: f.user.value, pin: f.pin.value }); if (!r.ok) throw new Error(r.error); PC.save(r.token, r.user); if (!goNext()) renderMe(); }
     catch (x) { err.textContent = x.message || 'Không đăng nhập được'; err.hidden = false; b.disabled = false; b.textContent = 'Đăng nhập'; }
   };
 }
-// Bấm Setup / Đăng ký: chưa có quyền thì hỏi đăng nhập ngay tại đây rồi mới vào
-['#tSetup', '#tReg'].forEach(id => $(id).addEventListener('click', async e => {
-  const part = id === '#tSetup' ? 'setup' : 'register';
-  if (PC.can(part)) return;
-  e.preventDefault();
-  if (PC.user()) PC.logout();
-  const u = await PC.login(part === 'setup' ? 'Đăng nhập để vào Setup' : 'Đăng nhập để vào Đăng ký mẫu');
-  renderMe();
-  if (u && PC.can(part, u)) location.href = $(id).href; else if (u) alert('Tài khoản này không có quyền vào phần này.');
-}));
-renderMe();
+// 02/12 (anh Thái): chỉ đăng nhập 1 lần ở màn hình này. Mở link trang khác khi chưa đăng nhập → về đây (?next=…),
+// đăng nhập xong tự vào lại đúng trang đó, theo quyền ở tab Tài khoản
+function goNext() {
+  const n = new URLSearchParams(location.search).get('next') || '';
+  if (!PC.user() || !/^(setup|register|evaluate|report|improve)\.html([?#].*)?$/.test(n)) return false;
+  const part = n.split('.')[0];
+  if (part !== 'evaluate' && part !== 'report' && !PC.can(part)) { history.replaceState(null, '', location.pathname); alert('Tài khoản này không có quyền vào phần này.'); return false; }
+  location.replace(n); return true;
+}
+if (!goNext()) renderMe();
 // 27/11: đăng nhập / đăng xuất ở tab khác → trang chủ tự cập nhật
 addEventListener('storage', e => { if (e.key === 'mqmPcUser' || e.key === null) renderMe(); });
 // 11/11: bỏ khung tình trạng tháng ở trang chủ (anh Thái)

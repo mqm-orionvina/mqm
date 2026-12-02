@@ -66,18 +66,17 @@ const PC = {
       f.user.focus();
     });
   },
-  // Trang Setup / Đăng ký: chưa đăng nhập hoặc sai quyền thì hỏi đăng nhập, không được thì về trang chủ
+  // 02/12 (anh Thái): chỉ đăng nhập 1 lần ở màn hình đầu. Trang nào mở khi chưa đăng nhập → về màn hình đầu,
+  // đăng nhập xong tự quay lại đúng trang đó (?next=)
+  toGate() { PC.logout(); location.replace('./?next=' + encodeURIComponent((location.pathname.split('/').pop() || '') + location.search + location.hash)); return new Promise(() => {}); },
+  // Trang Setup / Đăng ký: chưa đăng nhập (hoặc phiên hết hạn) → màn hình đầu; không có quyền → về trang chủ
   async guard(part) {
-    let u = PC.user();
-    if (u && PC.can(part, u)) {
-      const r = await PC.get('me&t=' + encodeURIComponent(PC.token())).catch(() => null);
-      if (r && r.ok) return { user: r.user, mine: r.mine };
-      PC.logout(); u = null;
-    }
-    u = await PC.login(part === 'setup' ? 'Đăng nhập để vào Setup' : 'Đăng nhập để vào Đăng ký mẫu');
-    if (!u || !PC.can(part, u)) { alert(u ? 'Tài khoản này không có quyền vào phần này.' : 'Cần đăng nhập.'); location.href = './'; return null; }
-    const r = await PC.get('me&t=' + encodeURIComponent(PC.token()));
-    return { user: r.user || u, mine: r.mine };
+    const u = PC.user();
+    if (!u) return PC.toGate();
+    if (!PC.can(part, u)) { alert('Tài khoản này không có quyền vào phần này.'); location.href = './'; return null; }
+    const r = await PC.get('me&t=' + encodeURIComponent(PC.token())).catch(() => null);
+    if (r && r.ok) return { user: r.user, mine: r.mine };
+    return PC.toGate();
   },
   // Thanh trên cùng: về trang chủ + người đang đăng nhập
   bar(el, label) {

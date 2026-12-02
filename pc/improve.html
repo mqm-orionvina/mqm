@@ -252,7 +252,7 @@ body.ro .seg button:not(.on) { opacity: .35; } body.ro .seg, body.ro textarea, b
   <p id="sub">Danh sách vấn đề từ Đánh giá mẫu → FQS xác nhận → gửi mail bộ phận → bộ phận cập nhật tiến độ và kết quả cải tiến.</p></header>
 <main class="wrap" id="app"><div class="empty">Đang tải…</div></main>
 <div class="toast" id="toast" hidden></div>
-<script src="pc.js?v=20261202a"></script>
+<script src="pc.js?v=20261202b"></script>
 <script>
 // Tab Cải thiện (anh Thái 10/11/2026) · 3 sub-tab:
 // 1 Danh sách cải thiện: mọi lượt chấm có vấn đề (mẫu, vấn đề, bộ phận đánh giá, nguyên nhân, ảnh, bộ phận nên xử lý — sửa được) → FQS bấm Xác nhận
@@ -700,8 +700,7 @@ function bind() {
   fillThumbs();
   const ms = $('#month'); if (ms) ms.onchange = () => { cycle = ms.value; PC.setMonth(cycle); load(); };
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { stab = b.dataset.tab; try { sessionStorage.setItem('mqmImpTab', stab); } catch (e) {} render(); });
-  const lg = $('#login'); if (lg) lg.onclick = async () => { PC.logout(); const u = await PC.login('Đăng nhập · Cải thiện'); if (u && !PC.can('improve', u)) toast('Tài khoản này không có quyền ở mục Cải thiện.'); 
-PC.bar($('#pcbar'), 'Cải thiện'); load(); };
+  const lg = $('#login'); if (lg) lg.onclick = () => PC.toGate();
   // sub-tab 1
   // bộ phận xử lý: × bỏ, (+) thêm (11/11)
   const ownOf = k => (ownEdit[k] || GK[k].owners).slice();
@@ -776,7 +775,7 @@ async function load() {
   try {
     const tq = PC.user() ? '&t=' + encodeURIComponent(PC.token()) : '';
     const [a, i] = await Promise.all([PC.get('actions' + q + kq + tq), canView() && !kq ? PC.get('issues' + q + tq) : Promise.resolve(null)]);
-    if (!a.ok) throw new Error(a.error);
+    if (!a.ok) { if (/đăng nhập|hết hạn|bị khoá/i.test(a.error || '')) return PC.toGate(); throw new Error(a.error); }
     try { localStorage.setItem(ckey(q, kq), JSON.stringify({ a, i: i && i.ok ? i : null })); } catch (e) {}
     if (shown && (Object.keys(edits).length || Object.keys(ownEdit).length)) { A = a; if (i && i.ok) I = i; return; }   // đang sửa thì không vẽ lại
     apply(a, i); const y = scrollY; render(); scrollTo(0, y);
@@ -797,8 +796,8 @@ function lightbox(id, t) {
   document.addEventListener('keydown', function esc_(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc_); } });
 }
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-pid]'); if (!a) return; e.preventDefault(); lightbox(a.dataset.pid, a.dataset.t); });
-PC.bar($('#pcbar'), 'Cải thiện');
-load();
+if (!PC.user()) PC.toGate();   // 02/12: link trong mail / mở thẳng → đăng nhập 1 lần ở màn hình đầu rồi quay lại đây
+else { PC.bar($('#pcbar'), 'Cải thiện'); load(); }
 // 27/11: chiều cao thanh trên cùng → vị trí dính của thanh tab con
 const setBarH = () => document.documentElement.style.setProperty('--barh', $('#pcbar').offsetHeight + 'px'); setBarH(); addEventListener('resize', setBarH);
 // 27/11: đăng nhập / đăng xuất ở tab khác → trang này tự nhận (không bắt đăng nhập lại); đang sửa dở thì không tải lại
