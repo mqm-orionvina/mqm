@@ -16,11 +16,17 @@ const PC = {
   save(tok, user) { try { localStorage.setItem('mqmPcToken', tok); localStorage.setItem('mqmPcUser', JSON.stringify(user)); } catch (e) {} },
   logout() { try { localStorage.removeItem('mqmPcToken'); localStorage.removeItem('mqmPcUser'); } catch (e) {} },
   // Vai trò được vào từng phần: RD / MKT vào Setup, HOST vào Đăng ký mẫu, ADMIN vào cả hai; Đánh giá thì ai cũng vào
-  can(part, u) { u = u || PC.user(); if (!u) return false; return part === 'setup' ? ['RD', 'MKT', 'ADMIN', 'ALL'].includes(u.role) : part === 'register' ? ['HOST', 'ADMIN', 'ALL'].includes(u.role) : part === 'improve' ? ['FQS', 'HOST', 'ADMIN', 'ALL'].includes(u.role) || PC.impViewer(u) : true; },
+  // 02/12 (anh Thái): tài khoản email có u.can = { setup, register, evaluate, report, improve, admin } (ô tick ở tab Tài khoản)
+  // 'impManage' = xác nhận vấn đề / gửi mail / xem mọi bộ phận (admin hoặc FQS)
+  can(part, u) { u = u || PC.user(); if (!u) return false;
+    if (u.can) { const c = u.can; if (c.admin) return true; if (part === 'impManage') return !!c.improve && u.dept === 'FQS'; return !!c[part]; }
+    if (part === 'impManage') return ['FQS', 'HOST', 'ADMIN', 'ALL'].includes(u.role);
+    return part === 'setup' ? ['RD', 'MKT', 'ADMIN', 'ALL'].includes(u.role) : part === 'register' ? ['HOST', 'ADMIN', 'ALL'].includes(u.role) : part === 'improve' ? ['FQS', 'HOST', 'ADMIN', 'ALL'].includes(u.role) || PC.impViewer(u) : true; },
   // 16/11: tài khoản chỉ xem tab Cải thiện (không sửa) — giữ cùng danh sách IMP_VIEWERS trong Apps Script
   IMP_VIEWERS: ['rd-snack'],
   impViewer(u) { u = u || PC.user(); return !!u && PC.IMP_VIEWERS.includes(String(u.user || '').toLowerCase()); },
-  roleName: { RD: 'RD', MKT: 'MKT', FQS: 'FQS', HOST: 'Host · đăng ký mẫu', ADMIN: 'Quản lý', ALL: 'Tất cả các trang' },
+  roleName: { RD: 'RD', MKT: 'MKT', FQS: 'FQS', HOST: 'Host · đăng ký mẫu', ADMIN: 'Quản lý', ALL: 'Tất cả các trang', ACC: '' },
+  who(u) { u = u || PC.user(); return !u ? '' : u.can ? [u.name, u.can.admin ? 'Quản lý' : u.dept].filter(Boolean).join(' · ') : `${u.name} · ${PC.roleName[u.role] || u.role}`; },
   // Chu kỳ theo tháng (yyyy-MM). Tháng đang xem dùng chung cho Đánh giá / Report / Cải thiện, lưu trên máy này
   monthLabel(c) { const m = String(c || '').match(/^(\d{4})-(\d{2})$/); return m ? `Tháng ${+m[2]}/${m[1]}` : String(c || ''); },
   month() { try { return localStorage.getItem('mqmPcMonth') || ''; } catch (e) { return ''; } },
@@ -39,12 +45,12 @@ const PC = {
       const box = document.createElement('div');
       box.className = 'pc-login';
       box.innerHTML = `<form class="pc-login-card"><button type="button" class="pc-x" aria-label="Đóng">×</button>
-        <span class="pc-logo">${PC_LOGO}</span><b>${title || 'Chào mừng đến MQM ORION VINA'}</b><small>Đăng nhập bằng tài khoản anh Thái cấp</small>
-        <label>Tên đăng nhập<input name="user" autocomplete="username" placeholder="Tên đăng nhập" required></label>
-        <label>Mã PIN<input name="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Mã PIN" required></label>
+        <span class="pc-logo">${PC_LOGO}</span><b>${title || 'Chào mừng đến MQM ORION VINA'}</b><small>Đăng nhập bằng email công ty và mật khẩu được cấp</small>
+        <label>Email công ty<input name="user" type="email" autocomplete="username" placeholder="ten@orionworld.com" required></label>
+        <label>Mật khẩu<input name="pin" type="password" autocomplete="current-password" placeholder="Mật khẩu" required></label>
         <p class="pc-err" hidden></p><button class="pc-main">Tiếp tục</button>
         <div class="pc-or">HOẶC</div><a class="pc-ghost" href="evaluate.html">Vào đánh giá mẫu, không cần đăng nhập</a>
-        <p class="pc-fine">Quên PIN? Liên hệ anh Thái để cấp lại.</p></form>`;
+        <p class="pc-fine">Quên mật khẩu? Liên hệ anh Thái (MKT) để cấp lại.</p></form>`;
       document.body.appendChild(box);
       const f = box.querySelector('form'), err = box.querySelector('.pc-err');
       box.querySelector('.pc-x').onclick = () => { box.remove(); done(null); };
@@ -76,7 +82,7 @@ const PC = {
   // Thanh trên cùng: về trang chủ + người đang đăng nhập
   bar(el, label) {
     const u = PC.user();
-    el.innerHTML = `<button class="pc-back" aria-label="Quay lại">←<span class="t"> Quay lại</span></button><a class="pc-home" href="./"><span class="pc-logo sm">${PC_LOGO}</span>MQM ORION VINA</a><span class="pc-part">${label}</span>${u ? `<span class="pc-me">${u.name} · ${PC.roleName[u.role] || u.role}<button class="pc-out">Đăng xuất</button></span>` : ''}`;
+    el.innerHTML = `<button class="pc-back" aria-label="Quay lại">←<span class="t"> Quay lại</span></button><a class="pc-home" href="./"><span class="pc-logo sm">${PC_LOGO}</span>MQM ORION VINA</a><span class="pc-part">${label}</span>${u ? `<span class="pc-me">${PC.who(u)}<button class="pc-out">Đăng xuất</button></span>` : ''}`;
     const o = el.querySelector('.pc-out'); if (o) o.onclick = () => { PC.logout(); location.href = './'; };
     // Quay lại trang trước trong app; mở thẳng từ link / QR thì về trang chủ
     el.querySelector('.pc-back').onclick = () => { if (history.length > 1 && document.referrer.startsWith(location.origin)) history.back(); else location.href = './'; };
@@ -174,7 +180,8 @@ PC.PC_ONLY = ['setup.html', 'report.html', 'improve.html'];
   const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   if (!PC.isPhone()) return;
   // link bộ phận trong mail Cải thiện (?k=…) vẫn mở được trên điện thoại
-  const deptLink = page === 'improve.html' && (/[?&]k=/.test(location.search) || (() => { try { return !!sessionStorage.getItem('mqmImproveKey'); } catch (e) { return false; } })());
+  // 02/12: bỏ link riêng; bộ phận xử lý (Production / Agro…) đăng nhập trên điện thoại vẫn mở được Cải thiện
+  const deptLink = page === 'improve.html';
   if (PC.PC_ONLY.includes(page) && !deptLink) {
     document.documentElement.classList.add('pc-only-block');
     const show = () => { const d = document.createElement('div'); d.className = 'pc-only';

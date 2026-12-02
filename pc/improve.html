@@ -252,7 +252,7 @@ body.ro .seg button:not(.on) { opacity: .35; } body.ro .seg, body.ro textarea, b
   <p id="sub">Danh sách vấn đề từ Đánh giá mẫu → FQS xác nhận → gửi mail bộ phận → bộ phận cập nhật tiến độ và kết quả cải tiến.</p></header>
 <main class="wrap" id="app"><div class="empty">Đang tải…</div></main>
 <div class="toast" id="toast" hidden></div>
-<script src="pc.js?v=20261127a"></script>
+<script src="pc.js?v=20261202a"></script>
 <script>
 // Tab Cải thiện (anh Thái 10/11/2026) · 3 sub-tab:
 // 1 Danh sách cải thiện: mọi lượt chấm có vấn đề (mẫu, vấn đề, bộ phận đánh giá, nguyên nhân, ảnh, bộ phận nên xử lý — sửa được) → FQS bấm Xác nhận
@@ -266,15 +266,15 @@ const dmy = s => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); 
 const fmtAt = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }); };
 const toast = t => { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 4500); };
 const url = new URLSearchParams(location.search);
-const LINK = { c: url.get('c') || '', d: url.get('d') || '', k: url.get('k') || '' };
-(() => { if (!LINK.k) { try { const x = JSON.parse(sessionStorage.getItem('mqmImproveKey') || 'null'); if (x) Object.assign(LINK, x); } catch (e) {} return; }
-  try { sessionStorage.setItem('mqmImproveKey', JSON.stringify(LINK)); } catch (e) {} history.replaceState(null, '', location.pathname + (LINK.c ? '?c=' + encodeURIComponent(LINK.c) : '')); })();
+// 02/12 (anh Thái): bỏ link riêng có khoá; mọi người đăng nhập bằng email. Xoá khoá cũ còn lưu trên máy
+const LINK = { c: url.get('c') || '', d: '', k: '' };
+try { sessionStorage.removeItem('mqmImproveKey'); localStorage.removeItem('mqmImproveKey'); } catch (e) {}
 const IMP = ['FQS', 'HOST', 'ADMIN', 'ALL'];
-const canImp = () => { const u = PC.user(); return !!u && IMP.includes(u.role); };
+const canImp = () => PC.can('impManage');
 // 16/11: tài khoản chỉ xem (PC.IMP_VIEWERS, vd rd-snack): thấy cả 3 tab con, mọi nút xác nhận / gửi mail / lưu đều ẩn
 const canView = () => canImp() || PC.impViewer();
 const ro = () => !canImp() && PC.impViewer();
-let stab = url.get('tab') === 'prog' || LINK.k ? 'prog' : (() => { try { return sessionStorage.getItem('mqmImpTab') || 'list'; } catch (e) { return 'list'; } })();
+let stab = url.get('tab') === 'prog' || !canView() ? 'prog' : (() => { try { return sessionStorage.getItem('mqmImpTab') || 'list'; } catch (e) { return 'list'; } })();
 let Ierr = '', cycle = LINK.c || PC.month(), I = null, A = null, months = [], keyDept = '', fDept = LINK.d || '', fSt = 'all', busy = false;
 const ownEdit = {};   // iid → owners đang sửa ở sub-tab 1
 const edits = {};     // aid → form kết quả cải tiến đang sửa
@@ -391,7 +391,7 @@ function confTab() {
       : `<div class="empty">Chưa có vấn đề nào được xác nhận. Bấm "Đồng ý" ở "Danh sách cải thiện".</div>`);
 }
 // 27/11 (anh Thái + FQS): FQS gửi mail từ email công ty của mình, theo danh sách người nhận của FQS.
-// Trang chỉ soạn sẵn nội dung cho từng bộ phận (link riêng vào Tiến độ) → FQS sao chép, gửi, rồi bấm "Đã gửi".
+// Trang chỉ soạn sẵn nội dung cho từng bộ phận (link vào Tiến độ, bộ phận đăng nhập bằng email) → FQS sao chép, gửi, rồi bấm "Đã gửi".
 const PILOT_NOTE = 'Hiện tại đang test MQM quy trình mới, pilot trên PC trước, sẽ áp dụng rộng rãi và thông báo quy trình trong tháng 1/2027.';
 let MP = { key: '', data: null, err: '', sel: '' };
 function mailPanel(todo) {
@@ -411,7 +411,7 @@ function mailPanel(todo) {
     <div class="mp-f"><span>CC</span><div class="mp-subj">${m.cc ? esc(m.cc) : '<i style="color:#999">Chưa cài CC</i>'}</div><button class="btn gray sm" data-cp="cc" ${m.cc ? '' : 'disabled'}>Sao chép</button></div>
     <div class="mp-f"><span>Tiêu đề</span><div class="mp-subj">${esc(m.subject)}</div><button class="btn gray sm" data-cp="subj">Sao chép</button></div>
     <div class="mp-f top"><span>Nội dung</span><div class="mp-body">${m.html}</div><button class="btn gray sm" data-cp="body">Sao chép</button></div>
-    <div class="mp-act"><small>Hạn xử lý ${dmy(p.deadline)} · ${m.n} vấn đề · link riêng của ${esc(g.dept)}</small><button class="btn" data-mark="${esc(g.dept)}">✓ Đã gửi cho ${esc(g.dept)}</button></div></section>`;
+    <div class="mp-act"><small>Hạn xử lý ${dmy(p.deadline)} · ${m.n} vấn đề</small><button class="btn" data-mark="${esc(g.dept)}">✓ Đã gửi cho ${esc(g.dept)}</button></div></section>`;
 }
 // 01/12: bản sao bảng chia việc theo loại lỗi (Code.gs OWN_RULES / OWN_GROUP / OWN_CAUSE / OWN_CAUSE_IN) — đổi bên đó thì đổi cả ở đây
 const PRO_D = 'Production';   // 01/12: Production theo nhà máy của mẫu → Production MP / Production YP (proD)
@@ -419,7 +419,7 @@ const proD = fac => /yên phong|^yp$/i.test(String(fac || '').trim()) ? 'Product
 const OWN_T = { 'Đốm đen': 'Agro', 'Khoai xanh': 'Agro', 'Cấu trúc bột': 'Agro', 'Lát cắt không tròn tự nhiên': 'Agro',
   'Mùi yếu': 'R&D', 'Yếu topnote': 'R&D', 'Mùi nhân tạo / hóa chất': 'R&D', 'Đắng chát': 'R&D', 'In lệch / mờ': 'PI' };   // còn lại → Production Potato
 const OWN_G = { 'In ấn': 'PI' };
-const OWN_C = { 'Vận chuyển': 'SCM', 'Kho NPP / đại lý': 'SCM', 'Trưng bày / điểm bán': 'Sales', 'Thị trường / thời tiết': 'Sales', 'Nhà cung cấp': 'PUR' };
+const OWN_C = { 'Trưng bày / điểm bán': 'Sales', 'Thị trường / thời tiết': 'Sales', 'Nhà cung cấp': 'PUR' };
 const OWN_CI = { 'Process sản xuất': PRO_D, 'Bảo quản kho nhà máy': PRO_D, 'Nguyên liệu': 'Agro', 'Phụ liệu / bao bì': 'PI' };
 const KO_GR = { 'Bao bì': '포장', 'In ấn': '인쇄', 'Ngoại quan': '외관', 'Cấu trúc': '식감', 'Hương vị': '맛', 'Nguyên nhân': '원인' };
 const koG = s => s.replace(/^([^:]+)/, g => KO_GR[g] ? `${g} (${KO_GR[g]})` : g);   // "Ngoại quan: …" → "Ngoại quan (외관): …"
@@ -451,7 +451,7 @@ function mailOf(p, g) {
   const ko = { html: `<p>${esc(g.dept)} 부서 담당자님께,</p>
 <p>FQS는 ${monKo} 시장 샘플 평가에서 ${esc(g.dept)} 부서가 처리해야 할 문제 <b>${nIss}</b>건(SKU <b>${rows.length}</b>개)을 확인했습니다. 처리 기한: <b>${dlKo}</b> (4주).</p>
 <p>FQS는 매주 금요일${fris.length ? '(' + fris.join(', ') + ')' : ''} 진행 상황을 점검하여 진행 보고서를 작성합니다. 금요일 전까지 링크에서 진행 상황을 업데이트해 주시기 바랍니다.</p>
-<p>아래 링크에서 상세 내용을 확인하고 처리 상태(미처리 / 처리 중 / 처리 완료), 개선 결과 및 증빙 자료를 업데이트해 주십시오:<br><a href="${esc(g.url)}">개선 진행 현황 열기 · ${esc(g.dept)}</a><br><span style="font-size:12px;color:#666">${esc(g.dept)} 부서 전용 링크로, ${esc(g.dept)} 부서의 업무만 표시됩니다. 부서 외부로 전달하지 마십시오.</span></p>
+<p>아래 링크에서 상세 내용을 확인하고 처리 상태(미처리 / 처리 중 / 처리 완료), 개선 결과 및 증빙 자료를 업데이트해 주십시오:<br><a href="${esc(g.url)}">개선 진행 현황 열기 · ${esc(g.dept)}</a><br><span style="font-size:12px;color:#666">회사 이메일과 발급된 비밀번호로 로그인하면 ${esc(g.dept)} 부서의 업무만 표시됩니다. 비밀번호를 잊은 경우 Thái (MKT)에게 문의해 주십시오.</span></p>
 <p style="font-size:12px;color:#666">SKU별 결함 그룹(포장, 외관, 식감, 맛 등)은 응답 수와 관계없이 1건으로 집계합니다. 상세 내역은 위 표를 참고하십시오.</p>
 <p><i>참고: 현재 MQM 신규 프로세스를 테스트 중이며, PC(감자칩)에서 먼저 파일럿 진행 후 2027년 1월에 전사 적용 및 프로세스를 공지할 예정입니다.</i></p>
 <p>감사합니다.<br>FQS</p>` };
@@ -459,14 +459,14 @@ function mailOf(p, g) {
   const html = `<p>Kính gửi bộ phận <b>${esc(g.dept)}</b>,</p>
 <p>FQS đã xác nhận <b>${nIss}</b> vấn đề trên <b>${rows.length}</b> SKU từ đánh giá mẫu thị trường ${esc(mon)} cần bộ phận xử lý. Hạn xử lý: <b>${dmy(p.deadline)}</b> (4 tuần).</p>
 <p>${esc(friTxt)}</p>
-<p>Vui lòng vào link dưới đây để xem chi tiết và cập nhật tiến độ xử lý (Chưa / Đang / Đã xử lý), kết quả cải tiến và evidence:<br><a href="${esc(g.url)}">Mở Tiến độ cải thiện · ${esc(g.dept)}</a><br><span style="font-size:12px;color:#666">Đây là link riêng của bộ phận ${esc(g.dept)}, chỉ hiển thị việc của bộ phận ${esc(g.dept)}. Vui lòng không chuyển tiếp ra ngoài bộ phận.</span></p>
+<p>Vui lòng vào link dưới đây để xem chi tiết và cập nhật tiến độ xử lý (Chưa / Đang / Đã xử lý), kết quả cải tiến và evidence:<br><a href="${esc(g.url)}">Mở Tiến độ cải thiện · ${esc(g.dept)}</a><br><span style="font-size:12px;color:#666">Đăng nhập bằng email công ty và mật khẩu được cấp, trang chỉ hiện việc của bộ phận ${esc(g.dept)}. Quên mật khẩu: liên hệ anh Thái (MKT).</span></p>
 <table border="1" cellpadding="5" cellspacing="0" style="border-collapse:collapse;font-size:13px"><tr style="background:#f2f2f2"><th>#</th><th>SKU</th><th>Mẫu<br>샘플</th><th>Vấn đề (nhóm: lỗi)<br>문제 (그룹: 결함)</th><th>Số phản hồi<br>응답 수</th></tr>${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.sku)}</td><td style="white-space:nowrap">${r.ids.split(', ').map(esc).join('<br>')}</td><td>${r.iss.map(s => esc(koG(s))).join('<br>')}</td><td style="text-align:center">${r.resp}</td></tr>`).join('')}</table>
 <p style="font-size:12px;color:#666">Mỗi nhóm lỗi (Bao bì, Ngoại quan, Cấu trúc, Hương vị…) của 1 SKU tính là 1 vấn đề, dù có nhiều phản hồi.</p>
 <p><i>Lưu ý: ${esc(PILOT_NOTE)}</i></p>
 <p>Trân trọng,<br>FQS</p>
 <hr style="border:0;border-top:1px solid #ccc;margin:18px 0">
 ${ko.html}`;
-  const text = `Kính gửi bộ phận ${g.dept},\n\nFQS đã xác nhận ${nIss} vấn đề trên ${rows.length} SKU từ đánh giá mẫu thị trường ${mon} cần bộ phận xử lý. Hạn xử lý: ${dmy(p.deadline)} (4 tuần).\n\n${friTxt}\n\nVui lòng vào link dưới đây để xem chi tiết và cập nhật tiến độ xử lý (Chưa / Đang / Đã xử lý), kết quả cải tiến và evidence:\n${g.url}\n(Đây là link riêng của bộ phận ${g.dept}, chỉ hiển thị việc của bộ phận ${g.dept}. Vui lòng không chuyển tiếp ra ngoài bộ phận.)\n\n${rows.map((r, i) => `${i + 1}. ${r.sku} (${r.ids}) · ${r.resp} phản hồi\n   - ${r.iss.join('\n   - ')}`).join('\n')}\n\nLưu ý: ${PILOT_NOTE}\n\nTrân trọng,\nFQS\n\n----------\n\n${ko.text}`;
+  const text = `Kính gửi bộ phận ${g.dept},\n\nFQS đã xác nhận ${nIss} vấn đề trên ${rows.length} SKU từ đánh giá mẫu thị trường ${mon} cần bộ phận xử lý. Hạn xử lý: ${dmy(p.deadline)} (4 tuần).\n\n${friTxt}\n\nVui lòng vào link dưới đây để xem chi tiết và cập nhật tiến độ xử lý (Chưa / Đang / Đã xử lý), kết quả cải tiến và evidence:\n${g.url}\n(Đăng nhập bằng email công ty và mật khẩu được cấp, trang chỉ hiện việc của bộ phận ${g.dept}. Quên mật khẩu: liên hệ anh Thái (MKT).)\n\n${rows.map((r, i) => `${i + 1}. ${r.sku} (${r.ids}) · ${r.resp} phản hồi\n   - ${r.iss.join('\n   - ')}`).join('\n')}\n\nLưu ý: ${PILOT_NOTE}\n\nTrân trọng,\nFQS\n\n----------\n\n${ko.text}`;
   const to = String(g.email || '').split(/[,;\s]+/).filter(Boolean).join('; ');   // Outlook tách người nhận bằng ";"
   // 01/12: CC = phần chung cố định (Config improveCc) + sếp của bộ phận (Config improveCc:<bộ phận>) ở cuối
   const cc = [...new Set(String((p.cc || '') + ';' + (g.ccDept || '')).split(/[,;\s]+/).filter(Boolean))].join('; ');
@@ -499,7 +499,7 @@ async function mailFlow() {
     box.innerHTML = `<div class="box"><h3>Gửi email cho các bộ phận</h3><p class="meta" style="margin:0">${PC.monthLabel(p.cycle)} · ${p.total} vấn đề · hạn xử lý <b>${dmy(p.deadline)}</b> (4 tuần)</p>
       <table><thead><tr><th>Bộ phận</th><th>Số vấn đề</th><th>Email nhận</th></tr></thead><tbody>${p.depts.map(g => `<tr><td><b>${esc(g.dept)}</b></td><td>${g.n}</td><td class="${g.email ? '' : 'miss'}">${esc(g.email || 'Chưa có email, gửi về ' + (p.admin || 'quản lý'))}</td></tr>`).join('')}</tbody></table>
       <p class="meta">Người gửi: <b>${esc(p.sender)}</b> · CC: <b>${esc(p.cc || '— (chưa cài)')}</b></p>
-      <p class="meta">Mỗi bộ phận nhận 1 mail: danh sách vấn đề + nút vào <b>Tiến độ cải thiện</b> (link riêng, chỉ thấy việc của bộ phận đó).</p>
+      <p class="meta">Mỗi bộ phận nhận 1 mail: danh sách vấn đề + nút vào <b>Tiến độ cải thiện</b> (đăng nhập bằng email, chỉ thấy việc của bộ phận mình).</p>
       <div class="row"><button class="btn gray" id="mNo">Huỷ</button><button class="btn" id="mOk">Xác nhận & gửi mail</button></div></div>`;
     document.body.appendChild(box);
     $('#mNo').onclick = () => box.remove();
@@ -519,7 +519,7 @@ async function confXls() {
 // ---------- Sub-tab 3: Tiến độ cải thiện + form kết quả cải tiến ----------
 function touch(aid) { const it = GMAP[aid] || A.items.find(x => x.aid === aid); return edits[aid] = edits[aid] || { status: it.status, rootFix: it.rootFix, plan: it.plan, prevent: it.prevent, owner: it.owner, doneDate: it.doneDate, files: [], remove: [] }; }
 // 11/11: bảng vấn đề gộp theo nhóm (không tô tag) + nguyên nhân / giải pháp ở cuối bảng
-// 27/11: mỗi bộ phận chỉ thấy dòng lỗi giao cho mình (w.own từ quy tắc chia việc); bộ phận nhận theo nguyên nhân (SCM / Sales / PUR) thấy cả mẫu
+// 27/11: mỗi bộ phận chỉ thấy dòng lỗi giao cho mình (w.own từ quy tắc chia việc); bộ phận nhận theo nguyên nhân (Sales / PUR) thấy cả mẫu
 function linesFor(it) {
   const all = it.detail || [], mine = all.filter(w => !w.own || w.own.includes(it.who));
   const lf = mine.length ? { lines: mine, byCause: false } : { lines: all, byCause: true };
@@ -588,7 +588,7 @@ function groupsOf(list) {
     GMAP[k] = g; return g; });
 }
 function progTab() {
-  if (A.locked) return `<div class="empty">Tiến độ cải thiện chỉ hiện cho bộ phận được giao: mở link trong mail gửi bộ phận bạn. FQS / Host / quản lý: đăng nhập để xem tất cả.<br><br><button class="btn" id="login">Đăng nhập</button></div>`;
+  if (A.locked) return `<div class="empty nolog"><b>Đăng nhập để xem tiến độ cải thiện.</b><br>Dùng <b>email công ty</b> và mật khẩu được cấp. Bộ phận xử lý chỉ thấy việc của bộ phận mình; FQS / quản lý thấy tất cả.<br><small>Quên mật khẩu: liên hệ anh Thái (MKT).</small><br><br><button class="btn" id="login">Đăng nhập</button></div>`;
   const allI = A.items, depts = [...new Set(allI.map(x => x.who))].sort(), all = groupsOf(allI);
   const pool = all.filter(x => !fDept || x.who === fDept), xs = pool.filter(x => fSt === 'all' || (fSt === 'late' ? late(x) : x.status === fSt));
   const n = s => pool.filter(x => x.status === s).length;
@@ -680,13 +680,13 @@ async function progPdf() {
   finally { if (!window.__noPdf) host.remove(); b.disabled = false; b.textContent = '⬇ Tải PDF'; }
 }
 function render() {
-  const showLists = !keyDept;
+  const showLists = !keyDept && canView();
   if (!showLists) stab = 'prog';
   const tabs = showLists ? `<div class="stabs"><button class="${stab === 'list' ? 'on' : ''}" data-tab="list">1 · Danh sách cải thiện${I ? `<small>${new Set(I.candidates.map(x => x.sampleId)).size}</small>` : ''}</button>
     <button class="${stab === 'conf' ? 'on' : ''}" data-tab="conf">2 · Đã xác nhận${I ? `<small>${new Set(I.confirmed.map(x => x.sampleId)).size}</small>` : ''}</button><button class="${stab === 'prog' ? 'on' : ''}" data-tab="prog">3 · Tiến độ cải thiện</button></div>` : '';
   let body;
   if (stab === 'prog') body = A ? progTab() : '<div class="empty">Đang tải…</div>';
-  else if (!canView()) body = `<div class="empty">Danh sách cải thiện dành cho FQS / Host / quản lý. Đăng nhập để xem, xác nhận và gửi mail.<br><br><button class="btn" id="login">Đăng nhập</button></div>`;
+  else if (!canView()) body = `<div class="empty">Danh sách cải thiện dành cho FQS / quản lý. Đăng nhập để xem, xác nhận và gửi mail.<br><br><button class="btn" id="login">Đăng nhập</button></div>`;
   else if (!I) body = Ierr ? `<div class="empty">Không tải được danh sách: ${esc(Ierr)}<br><br><button class="btn" id="login">Đăng nhập lại</button></div>` : '<div class="empty">Đang tải…</div>';
   else body = stab === 'list' ? listTab() : confTab();
   const roBar = ro() ? '<div class="robar">👁 Chế độ chỉ xem · tài khoản này xem được danh sách và tiến độ cải thiện, không xác nhận, gửi mail hay sửa.</div>' : '';
@@ -700,7 +700,7 @@ function bind() {
   fillThumbs();
   const ms = $('#month'); if (ms) ms.onchange = () => { cycle = ms.value; PC.setMonth(cycle); load(); };
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { stab = b.dataset.tab; try { sessionStorage.setItem('mqmImpTab', stab); } catch (e) {} render(); });
-  const lg = $('#login'); if (lg) lg.onclick = async () => { PC.logout(); const u = await PC.login('Đăng nhập · Cải thiện'); if (u && !IMP.includes(u.role)) toast('Tài khoản này không có quyền ở mục Cải thiện.'); 
+  const lg = $('#login'); if (lg) lg.onclick = async () => { PC.logout(); const u = await PC.login('Đăng nhập · Cải thiện'); if (u && !PC.can('improve', u)) toast('Tài khoản này không có quyền ở mục Cải thiện.'); 
 PC.bar($('#pcbar'), 'Cải thiện'); load(); };
   // sub-tab 1
   // bộ phận xử lý: × bỏ, (+) thêm (11/11)
@@ -751,7 +751,7 @@ PC.bar($('#pcbar'), 'Cải thiện'); load(); };
       const aids = GMAP[aid] ? GMAP[aid].aids : [aid];
       for (let j = 0; j < aids.length; j++) {
         if (aids.length > 1) b.textContent = `Đang lưu ${j + 1}/${aids.length}…`;
-        const r = await PC.post('actionUpdate', Object.assign({ cycle: A.cycle, k: keyDept ? LINK.k : '' }, e, { aid: aids[j], files: j ? [] : e.files }));
+        const r = await PC.post('actionUpdate', Object.assign({ cycle: A.cycle }, e, { aid: aids[j], files: j ? [] : e.files }));
         if (!r.ok) throw new Error(r.error);
         A.items = A.items.map(x => x.aid === aids[j] ? r.item : x);
       }
@@ -769,12 +769,12 @@ function apply(a, i) {
 }
 async function load() {
   const q = (cycle ? '&cycle=' + encodeURIComponent(cycle) : '');
-  const kq = LINK.d && LINK.k && (!LINK.c || LINK.c === cycle || !cycle) ? '&d=' + encodeURIComponent(LINK.d) + '&k=' + encodeURIComponent(LINK.k) : '';
+  const kq = '';
   let shown = false;
   try { const c = JSON.parse(localStorage.getItem(ckey(q, kq)) || 'null'); if (c && c.a && c.a.ok) { apply(c.a, c.i); render(); shown = true; } } catch (e) {}
   if (!shown) $('#app').innerHTML = '<div class="empty">Đang tải…</div>';
   try {
-    const tq = canView() ? '&t=' + encodeURIComponent(PC.token()) : '';
+    const tq = PC.user() ? '&t=' + encodeURIComponent(PC.token()) : '';
     const [a, i] = await Promise.all([PC.get('actions' + q + kq + tq), canView() && !kq ? PC.get('issues' + q + tq) : Promise.resolve(null)]);
     if (!a.ok) throw new Error(a.error);
     try { localStorage.setItem(ckey(q, kq), JSON.stringify({ a, i: i && i.ok ? i : null })); } catch (e) {}
