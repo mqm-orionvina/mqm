@@ -115,6 +115,12 @@ select.chip { appearance: none; -webkit-appearance: none; padding-right: 30px; b
 .itbl > tbody > tr > td { padding: 12px 8px; border-bottom: 1px solid #f0f0f0; vertical-align: top; } .itbl td.c { text-align: center; color: var(--muted); }
 .skl { display: block; font-size: 12.5px; color: #444; margin-top: 2px; } .itbl td small, .ptbl td small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
 .dtag { display: inline-block; background: #eef3ff; color: #2a4a9a; border-radius: 999px; padding: 2px 9px; font-size: 11.5px; font-weight: 700; margin: 0 4px 4px 0; }
+button.dtag { border: 1px solid transparent; cursor: pointer; font-family: inherit; line-height: 1.5; }
+button.dtag:hover { border-color: #2a4a9a; }
+button.dtag.on { background: #2a4a9a; color: #fff; }
+button.dtag.off { opacity: .45; }
+.dsn { font-size: 11.5px; color: #555; margin: 2px 0 4px; }
+.dsn a { color: #c8102e; cursor: pointer; text-decoration: underline; }
 .iq2 { width: 100%; border-collapse: collapse; font-size: 12.5px; } .iq2 td { padding: 3px 6px 3px 0; vertical-align: top; border: 0; }
 .iq2 tr.gh td { font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #777; padding-top: 6px; }
 .iq2 td.q { width: 46%; } .iq2 td.p { color: var(--red); width: 26%; } .iq2 td.n { color: #555; font-style: italic; }
@@ -775,17 +781,25 @@ async function loadImp(c) {
 function impGroups() {
   const m = new Map();
   (IL.items || []).forEach(x => { if (!m.has(x.sampleId)) m.set(x.sampleId, []); m.get(x.sampleId).push(x); });
-  const uq = a => [...new Set(a.filter(Boolean))], GO = PC.GROUPS || [];
-  return [...m].map(([sid, xs]) => { const W = new Map();
-    xs.forEach(x => (x.what || []).forEach(w => { const k = w.g + '|' + w.q; if (!W.has(k)) W.set(k, { g: w.g, q: w.q, tags: [], note: '' }); const o = W.get(k);
-      o.tags = uq(o.tags.concat(w.tags || [])); if (w.note) o.note = uq(o.note.split(' · ').concat(w.note)).join(' · '); }));
+  const uq = a => [...new Set(a.filter(Boolean))];
+  return [...m].map(([sid, xs]) => {
     const acts = new Map(); xs.forEach(x => (x.actions || []).forEach(a => { const o = acts.get(a.who); if (!o || IST.indexOf(a.status) < IST.indexOf(o.status)) acts.set(a.who, a); }));
     const owners = uq(xs.flatMap(x => x.owners || []));
-    return { sampleId: sid, sku: xs[0].sku, mfd: xs[0].mfd, origin: xs[0].origin, fac: facCode(xs.map(x => x.fac).find(Boolean)), from: uq(xs.map(x => x.from)), at: xs.map(x => x.at).sort()[0],
-      what: [...W.values()].sort((a, b) => GO.indexOf(a.g) - GO.indexOf(b.g)), cause: uq(xs.flatMap(x => x.cause || [])), solution: uq(xs.flatMap(x => String(x.solution || '').split(/\s*[·\n]\s*/)).map(s => s.trim()).filter(s => s.replace(/[-–.\s]/g, '').length > 1)).join(' · '),
-      photos: [...new Map(xs.flatMap(x => x.photos || []).map(p => [p.id, p])).values()], owners: owners.map(o => acts.get(o) || { who: o, status: IST[0], when: '' }) };
+    return Object.assign({ sampleId: sid, xs, sku: xs[0].sku, mfd: xs[0].mfd, origin: xs[0].origin, fac: facCode(xs.map(x => x.fac).find(Boolean)), from: uq(xs.map(x => x.from)), at: xs.map(x => x.at).sort()[0],
+      owners: owners.map(o => acts.get(o) || { who: o, status: IST[0], when: '' }) }, impMerge(xs));
   }).sort((a, b) => String(a.sampleId).localeCompare(String(b.sampleId)));
 }
+// 04/12: gộp vấn đề · nguyên nhân · giải pháp · ảnh từ các lượt (tất cả, hoặc chỉ lượt của 1 bộ phận đánh giá)
+function impMerge(xs) {
+  const uq = a => [...new Set(a.filter(Boolean))], GO = PC.GROUPS || [], W = new Map();
+  xs.forEach(x => (x.what || []).forEach(w => { const k = w.g + '|' + w.q; if (!W.has(k)) W.set(k, { g: w.g, q: w.q, tags: [], note: '' }); const o = W.get(k);
+    o.tags = uq(o.tags.concat(w.tags || [])); if (w.note) o.note = uq(o.note.split(' · ').concat(w.note)).join(' · '); }));
+  return { what: [...W.values()].sort((a, b) => GO.indexOf(a.g) - GO.indexOf(b.g)), cause: uq(xs.flatMap(x => x.cause || [])), solution: uq(xs.flatMap(x => String(x.solution || '').split(/\s*[·\n]\s*/)).map(s => s.trim()).filter(s => s.replace(/[-–.\s]/g, '').length > 1)).join(' · '),
+    photos: [...new Map(xs.flatMap(x => x.photos || []).map(p => [p.id, p])).values()] };
+}
+// 04/12: bấm 1 bộ phận đánh giá trong dòng mẫu → chỉ để lại đánh giá của bộ phận đó (bấm lại để xem tất cả)
+let selDp = {};
+const impView = g => { const d = selDp[g.sampleId]; return d && g.from.includes(d) ? Object.assign({}, g, impMerge(g.xs.filter(x => x.from === d)), { dsel: d }) : g; };
 const lateA = a => a.status !== IST[2] && a.when && a.when < new Date().toISOString().slice(0, 10);
 // 16/11 v5: Tiếng Việt / 한국어 cho tab Danh sách cải thiện (trang + PDF); chữ người chấm tự gõ (ghi chú, giải pháp) giữ nguyên văn
 let IK = (() => { try { return localStorage.getItem('mqm-imp-lang') === 'ko'; } catch (e) { return false; } })();
@@ -811,7 +825,7 @@ const scC = v => v == null ? 'na' : v < 3.5 ? 'ok' : v < 6.5 ? 'md' : 'lo';
 const scoreH = sid => { const r = sampleScores(sid); if (!r) return ''; const s = r.g;
   return `<small class="lb2 mt">${L2('Điểm TB (thang 9) · trọng số', '평균 점수 (9점) · 가중치')}</small><div class="scg">${SC_G.map(([, vi, ko], i) => `<div class="sci"><span>${esc(L2(vi, ko))} <em class="wt">${r.w[i]}%</em></span><b class="${scC(s[i])}">${s[i] == null ? '–' : s[i].toFixed(1)}</b><i><u class="${scC(s[i])}" style="width:${s[i] == null ? 0 : (s[i] / 9 * 100).toFixed(0)}%"></u></i></div>`).join('')}</div>${r.v != null ? `<div class="sct"><span>${L2('Điểm có trọng số', '가중 점수')}</span><b class="${scC(r.v)}">${r.v.toFixed(1)}</b><small>/ 9 · ${L2('1 tốt nhất', '1점 최상')}${r.pen ? ' · ' + L2('+1 vì Cấu trúc / Hương vị ≥ 4', '식감/맛 4점 이상 +1') : ''}${r.ok ? '' : ' · ' + L2('chưa có trọng số, tính đều', '가중치 없음')}</small></div>` : `<div class="sct"><span>${L2('Điểm có trọng số', '가중 점수')}</span><b class="na">–</b><small>${L2('chưa đủ nhóm để tính', '항목 부족')}</small></div>`}`; };
 const sampleCell = (g, web) => `<b>${esc(g.sampleId)}</b><span class="skl">${esc(g.sku)}</span>${g.mfd ? `<small>${L2('NSX', '제조일')} ${dmy(g.mfd)}</small>` : ''}<span class="facn ${g.fac ? 'f' + g.fac : 'fc'}">${esc(facName(g.fac))}</span>
-  <small class="lb2 mt">${L2('Bộ phận đánh giá', '평가 부서')}</small>${web ? g.from.map(d => `<span class="dtag">${esc(idp(d))}</span>`).join('') : `<span class="fromp">${esc(g.from.map(idp).join(', '))}</span>`}${scoreH(g.sampleId)}`;
+  <small class="lb2 mt">${L2('Bộ phận đánh giá', '평가 부서')}</small>${web ? g.from.map(d => `<button class="dtag ${g.dsel === d ? 'on' : g.dsel ? 'off' : ''}" data-sd="${esc(d)}" data-sid="${esc(g.sampleId)}" title="${L2('Bấm để chỉ xem đánh giá của bộ phận này', '이 부서 평가만 보기')}">${esc(idp(d))}</button>`).join('') + (g.dsel ? `<div class="dsn">${L2('Đang xem riêng', '보기')}: <b>${esc(idp(g.dsel))}</b> · <a data-sd="" data-sid="${esc(g.sampleId)}">${L2('Xem tất cả', '전체 보기')}</a></div>` : '') : `<span class="fromp">${esc(g.from.map(idp).join(', '))}</span>`}${scoreH(g.sampleId)}`;
 const actCell = (g, web) => `<small class="lb2">${L2('Nguyên nhân nghi ngờ', '추정 원인')}</small><p>${g.cause.length ? esc(g.cause.map(ic).join(', ')) : `<span class="mut">${L2('Chưa ghi', '미입력')}</span>`}</p>
   <small class="lb2">${L2('Giải pháp tạm thời', '임시 대책 (원문)')}</small><p>${g.solution ? esc(g.solution) : `<span class="mut">${L2('Chưa ghi', '미입력')}</span>`}</p>
   <small class="lb2">${L2('Bộ phận xử lý', '담당 부서')}</small>${g.owners.map(a => `<div class="own"><b>${esc(idp(a.who))}</b>${stPill(a)}${a.when ? `<small>${L2('Hạn', '기한')} ${dmy(a.when)}${web && a.doneDate ? L2(' · xong ', ' · 완료 ') + dmy(a.doneDate) : ''}</small>` : ''}</div>`).join('') || `<p class="mut">${L2('Chưa giao', '미배정')}</p>`}`;
@@ -823,7 +837,7 @@ function renderImp() {
   $('#sub').textContent = IL ? L2(`Các vấn đề người chấm ghi nhận ${PC.monthLabel(IL.cycle).toLowerCase()}, kèm ảnh minh chứng và tiến độ xử lý của từng bộ phận. Ai cũng xem được.`,
     `${imon(IL.cycle)} 평가에서 기록된 문제, 증빙 사진, 부서별 처리 현황 · 누구나 볼 수 있음`) : '';
   if (!IL) { $('#app').innerHTML = `<div class="card empty">${ILerr ? 'Không tải được danh sách (' + esc(ILerr) + '). Kiểm tra mạng rồi tải lại trang.' : 'Đang tải…'}</div>`; return; }
-  const all = impGroups(), gs = impFiltered(), acts = all.flatMap(g => g.owners), owners = [...new Set(acts.map(a => a.who))].sort();
+  const all = impGroups(), gs = impFiltered().map(impView), acts = all.flatMap(g => g.owners), owners = [...new Set(acts.map(a => a.who))].sort();
   const nDone = acts.filter(a => a.status === IST[2]).length, nLate = acts.filter(lateA).length;
   const months = [...new Set([IL.cycle].concat(IL.months || []))];
   const head = `<div class="filters">${PC.monthSelect(months, IL.cycle)}<div class="lgsw"><button class="${IK ? '' : 'on'}" data-il="vi">Tiếng Việt</button><button class="${IK ? 'on' : ''}" data-il="ko">한국어</button></div><button class="btn pdfb" id="impPdf" ${gs.length ? '' : 'disabled'}>⬇ ${L2('Tải PDF', 'PDF 다운로드')}</button></div>
@@ -847,6 +861,7 @@ function renderImp() {
   const ms = $('#month'); if (ms) ms.onchange = () => { PC.setMonth(ms.value); IL = null; load(ms.value); loadImp(ms.value); };
   const pb = $('#impPdf'); if (pb) pb.onclick = impPdf;
   document.querySelectorAll('[data-ph]').forEach(a => a.onclick = () => impPhoto(gs[+a.dataset.gi].photos, +a.dataset.pi, gs[+a.dataset.gi].sampleId));
+  document.querySelectorAll('[data-sd]').forEach(b => b.onclick = () => { const s = b.dataset.sid, d = b.dataset.sd; selDp[s] = !d || selDp[s] === d ? '' : d; const y = scrollY; render(); scrollTo(0, y); });
   impThumbs();
 }
 // ảnh: bản nhỏ có sẵn thì hiện ngay; chưa có thì tải qua Apps Script, thu nhỏ, nhớ trong máy (giống tab Cải thiện)
