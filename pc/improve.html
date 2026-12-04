@@ -252,7 +252,7 @@ body.ro .seg button:not(.on) { opacity: .35; } body.ro .seg, body.ro textarea, b
   <p id="sub">Danh sách vấn đề từ Đánh giá mẫu → FQS xác nhận → gửi mail bộ phận → bộ phận cập nhật tiến độ và kết quả cải tiến.</p></header>
 <main class="wrap" id="app"><div class="empty">Đang tải…</div></main>
 <div class="toast" id="toast" hidden></div>
-<script src="pc.js?v=20261202b"></script>
+<script src="pc.js?v=20261204a"></script>
 <script>
 // Tab Cải thiện (anh Thái 10/11/2026) · 3 sub-tab:
 // 1 Danh sách cải thiện: mọi lượt chấm có vấn đề (mẫu, vấn đề, bộ phận đánh giá, nguyên nhân, ảnh, bộ phận nên xử lý — sửa được) → FQS bấm Xác nhận
@@ -588,7 +588,7 @@ function groupsOf(list) {
     GMAP[k] = g; return g; });
 }
 function progTab() {
-  if (A.locked) return `<div class="empty nolog"><b>Đăng nhập để xem tiến độ cải thiện.</b><br>Dùng <b>email công ty</b> và mật khẩu được cấp. Bộ phận xử lý chỉ thấy việc của bộ phận mình; FQS / quản lý thấy tất cả.<br><small>Quên mật khẩu: liên hệ anh Thái (MKT).</small><br><br><button class="btn" id="login">Đăng nhập</button></div>`;
+  if (A.locked) return `<div class="empty nolog"><b>Tài khoản này chưa được cấp quyền xem tiến độ cải thiện.</b><br>Cần tick cột <b>Cải thiện</b> ở tab Tài khoản. Liên hệ anh Thái (MKT).</div>`;
   const allI = A.items, depts = [...new Set(allI.map(x => x.who))].sort(), all = groupsOf(allI);
   const pool = all.filter(x => !fDept || x.who === fDept), xs = pool.filter(x => fSt === 'all' || (fSt === 'late' ? late(x) : x.status === fSt));
   const n = s => pool.filter(x => x.status === s).length;
@@ -776,6 +776,9 @@ async function load() {
     const tq = PC.user() ? '&t=' + encodeURIComponent(PC.token()) : '';
     const [a, i] = await Promise.all([PC.get('actions' + q + kq + tq), canView() && !kq ? PC.get('issues' + q + tq) : Promise.resolve(null)]);
     if (!a.ok) { if (/đăng nhập|hết hạn|bị khoá/i.test(a.error || '')) return PC.toGate(); throw new Error(a.error); }
+    // 04/12: máy chủ không nhận phiên đăng nhập (hết hạn / link đổi) mà máy vẫn tưởng còn → về màn hình đăng nhập chung 1 lần rồi quay lại đây
+    if (a.locked && PC.can('improve')) { let last = 0; try { last = +sessionStorage.getItem('mqmImpRelog') || 0; sessionStorage.setItem('mqmImpRelog', Date.now()); } catch (e) {}
+      if (Date.now() - last > 120e3) return PC.toGate(); }   // vừa đăng nhập lại mà vẫn bị khoá → hiện thông báo, không vòng lặp
     try { localStorage.setItem(ckey(q, kq), JSON.stringify({ a, i: i && i.ok ? i : null })); } catch (e) {}
     if (shown && (Object.keys(edits).length || Object.keys(ownEdit).length)) { A = a; if (i && i.ok) I = i; return; }   // đang sửa thì không vẽ lại
     apply(a, i); const y = scrollY; render(); scrollTo(0, y);

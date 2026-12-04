@@ -12,7 +12,9 @@ const PC = {
       body: JSON.stringify({ api, t: PC.token(), data }) }).then(r => r.json());
   },
   token() { try { return localStorage.getItem('mqmPcToken') || ''; } catch (e) { return ''; } },
-  user() { try { return JSON.parse(localStorage.getItem('mqmPcUser') || 'null'); } catch (e) { return null; } },
+  // 04/12 (anh Thái): token hết hạn (12 giờ) thì coi như chưa đăng nhập → về màn hình đăng nhập chung 1 lần, không hiện nút đăng nhập lẻ trong trang
+  tokExp() { try { const b = atob(PC.token().split('.')[0].replace(/-/g, '+').replace(/_/g, '/')); return +b.split('|')[2] || 0; } catch (e) { return 0; } },
+  user() { try { const u = JSON.parse(localStorage.getItem('mqmPcUser') || 'null'); if (u && (!PC.token() || Date.now() > PC.tokExp() - 60e3)) { PC.logout(); return null; } return u; } catch (e) { return null; } },
   save(tok, user) { try { localStorage.setItem('mqmPcToken', tok); localStorage.setItem('mqmPcUser', JSON.stringify(user)); } catch (e) {} },
   logout() { try { localStorage.removeItem('mqmPcToken'); localStorage.removeItem('mqmPcUser'); } catch (e) {} },
   // Vai trò được vào từng phần: RD / MKT vào Setup, HOST vào Đăng ký mẫu, ADMIN vào cả hai; Đánh giá thì ai cũng vào
