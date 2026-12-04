@@ -345,6 +345,29 @@ function heat(evals, extra) {
     <tr class="tot"><td>Total</td>${cols.map(c => `<td>${sumC(c) || ''}</td>`).join('')}<td>${rows.reduce((a, h) => a + sumR(h), 0)}</td></tr></tbody></table></div></div>`;
 }
 
+// 04/12 (anh Thái): kết quả đánh giá theo bộ phận chấm — mỗi bộ phận: số gói, lượt, % câu "Có vấn đề", điểm TB, hạng mục / lỗi hay gặp
+function byDept(evals, extra) {
+  const ds = [...new Set(evals.map(e => e.dept).concat(extra.map(x => x.dept)).filter(Boolean))];
+  if (!ds.length) return '';
+  const top = (list, n) => { const m = {}; list.forEach(t => { if (t) m[t] = (m[t] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, n); };
+  const rows = ds.map(d => {
+    const es = evals.filter(e => e.dept === d), xs = extra.filter(x => x.dept === d), bx = xs.filter(x => x.result === 'Có vấn đề');
+    const sc = xs.map(x => +x.score).filter(v => v > 0), so = xs.filter(x => x.s && x.s.origin === 'ORION').map(x => +x.score).filter(v => v > 0), sc2 = xs.filter(x => x.s && x.s.origin !== 'ORION').map(x => +x.score).filter(v => v > 0);
+    const av = v => v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) : '—';
+    return { d, np: new Set(es.map(e => e.sampleId).concat(xs.map(x => x.sampleId))).size, ne: es.length, nq: xs.length, nb: bx.length,
+      p: xs.length ? pct(bx.length, xs.length) : (es.length ? pct(es.filter(e => e.issue === 'Y').length, es.length) : 0),
+      all: av(sc), o: av(so), c: av(sc2), g: top(bx.map(x => x.group || PC.groupOf(x.question || '')), 2), t: top(bx.flatMap(x => x.tags || []), 3) };
+  }).sort((a, b) => b.p - a.p || b.nq - a.nq);
+  const mx = Math.max(10, ...rows.map(r => r.p));
+  return `<div class="card"><h2>Kết quả đánh giá theo bộ phận</h2><p class="sub">Mỗi bộ phận chấm thấy gì · bộ phận ghi nhiều vấn đề nhất ở trên</p>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Bộ phận</th><th class="c">Gói</th><th class="c">Lượt</th><th style="min-width:150px">% câu "Có vấn đề"</th><th class="c">Điểm TB</th><th class="c">ORION</th><th class="c">Đối thủ</th><th style="min-width:220px">Vấn đề hay gặp</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td><b>${esc(r.d)}</b></td><td class="c">${r.np}</td><td class="c">${r.ne}</td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="track" style="flex:1;min-width:60px"><i style="width:${(r.p / mx * 100).toFixed(1)}%"></i></div><b style="white-space:nowrap">${r.p}%</b></div><small class="mut">${r.nb}/${r.nq} câu</small></td>
+      <td class="c"><b>${r.all}</b></td><td class="c">${r.o}</td><td class="c">${r.c}</td>
+      <td>${r.g.length ? `<b>${r.g.map(([g, n]) => `${esc(g)} ${n}`).join(' · ')}</b><br><small class="mut">${r.t.map(([t, n]) => `${esc(t)} ${n}`).join(' · ')}</small>` : '—'}</td></tr>`).join('')}</tbody></table></div>
+    <p class="note">Gói = số gói bộ phận đã chấm · Lượt = số lượt đánh giá · % tính trên số câu trả lời của bộ phận · Điểm TB = trung bình điểm câu trả lời, thang 9, 1 tốt → 9 kém</p></div>`;
+}
+
 // Kết thúc đánh giá (host / quản lý): xem trước số vấn đề theo bộ phận → xác nhận → gửi mail từng bộ phận, hạn cải thiện 4 tuần
 // 10/11: kết thúc đánh giá chuyển sang tab Cải thiện (FQS xác nhận danh sách → gửi mail bộ phận)
 function endCard() {
@@ -929,7 +952,7 @@ function render() {
     ${e.causeIn.length || e.causeOut.length ? `<p><i>Nguyên nhân nghi ngờ:</i> ${esc(e.causeIn.concat(e.causeOut).join(', '))}</p>` : ''}
     ${e.solution ? `<p><i>Giải pháp đề xuất:</i> ${esc(e.solution)}</p>` : ''}${e.owners.length ? `<p><i>Bộ phận xử lý:</i> ${esc(e.owners.join(', '))}</p>` : ''}</div>`).join('');
 
-  $('#app').innerHTML = rtabs() + (R.ended ? `<div class="done">✓ Đã kết thúc đánh giá ${PC.monthLabel(R.cycle).toLowerCase()} và gửi mail các bộ phận · <a href="improve.html">Xem tiến độ cải thiện →</a></div>` : '') + filters + kpis + heat(evals, extra) + freshness(samples, evals) +
+  $('#app').innerHTML = rtabs() + (R.ended ? `<div class="done">✓ Đã kết thúc đánh giá ${PC.monthLabel(R.cycle).toLowerCase()} và gửi mail các bộ phận · <a href="improve.html">Xem tiến độ cải thiện →</a></div>` : '') + filters + kpis + heat(evals, extra) + byDept(evals, extra) + freshness(samples, evals) +
     `<div class="card"><h2>Vấn đề theo tiêu chí</h2><p class="sub">% lượt ghi "Có vấn đề" · bên dưới là lỗi gặp nhiều nhất</p>${attrs}</div>
     <div class="two">${causes}${owners}</div>
     ${R.questions.length ? `<div class="card"><h2>Câu hỏi của tháng</h2><p class="sub">${R.questions.length} câu từ RD / MKT / FQS · từ ngoài vào trong</p>${qs}</div>` : ''}
