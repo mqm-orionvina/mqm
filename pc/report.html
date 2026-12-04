@@ -274,6 +274,18 @@ body.a4on { overflow: hidden; }
   .card { padding: 18px 16px; border-radius: 24px; }
   .attr { grid-template-columns: 86px minmax(0, 1fr) 56px; gap: 8px; }
 }
+/* 04/12: bấm bộ phận → mẫu + nhận xét */
+tr.dprow { cursor: pointer; } tr.dprow:hover td { background: #fafafa; } tr.dprow.open td { background: #fdecee; }
+.dpx { color: var(--red); display: inline-block; width: 12px; }
+tr.dpdet > td { background: #fcfcfc; padding: 12px 14px 16px; }
+.dpd { display: grid; gap: 10px; }
+.dps { background: #fff; border: 1px solid #eee; border-radius: 14px; padding: 10px 14px; }
+.dph { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.dph .dpn { margin-left: auto; font-size: 12.5px; color: var(--muted); }
+.dph .r { color: var(--red); } .dph .g { color: #1a7f37; }
+.dps ul { margin: 8px 0 0; padding-left: 18px; } .dps li { margin: 4px 0; font-size: 13.5px; line-height: 1.45; }
+.dps .at { color: var(--red); font-weight: 700; margin-right: 4px; } .dps .tg { color: #444; font-weight: 600; } .dps li i { color: #555; }
+.dpe { margin: 8px 0 0; font-size: 12.5px; color: #444; display: flex; flex-wrap: wrap; gap: 4px 16px; }
 </style>
 </head>
 <body>
@@ -345,6 +357,43 @@ function heat(evals, extra) {
     <tr class="tot"><td>Total</td>${cols.map(c => `<td>${sumC(c) || ''}</td>`).join('')}<td>${rows.reduce((a, h) => a + sumR(h), 0)}</td></tr></tbody></table></div></div>`;
 }
 
+// 04/12 (anh Thái): bấm 1 bộ phận → các mẫu bộ phận đó đã chấm + nhận xét từng mẫu (câu "Có vấn đề": lỗi, ghi chú, điểm; chuyên môn: nguyên nhân, giải pháp)
+let openDp = '';
+// gom các câu "Có vấn đề" của nhiều người chấm cùng mẫu theo từng câu hỏi
+const GQ = ['Bao bì', 'In ấn', 'Ngoại quan', 'Cấu trúc', 'Hương vị'];
+function byQ(bx) {
+  const m = new Map(); bx.forEach(x => { const k = x.qid || x.question; if (!m.has(k)) m.set(k, { g: x.group || PC.groupOf(x.question || ''), q: PC.stripG(x.question || ''), xs: [] }); m.get(k).xs.push(x); });
+  return [...m.values()].map(o => { const sc = o.xs.map(x => +x.score).filter(v => v > 0), tc = {}; o.xs.forEach(x => (x.tags || []).forEach(t => { tc[t] = (tc[t] || 0) + 1; }));
+    return { g: o.g, q: o.q, n: o.xs.length, sc: sc.length ? (sc.reduce((a, b) => a + b, 0) / sc.length).toFixed(1) : '', tags: Object.entries(tc).sort((a, b) => b[1] - a[1]),
+      notes: [...new Set(o.xs.map(x => String(x.note || '').trim()).filter(Boolean))] }; })
+    .sort((a, b) => { const gi = g => GQ.indexOf(g) < 0 ? 9 : GQ.indexOf(g); return gi(a.g) - gi(b.g) || b.n - a.n; });
+}
+function deptDetail(d, evals, extra) {
+  const es = evals.filter(e => e.dept === d), xs = extra.filter(x => x.dept === d);
+  const ids = [...new Set(es.map(e => e.sampleId).concat(xs.map(x => x.sampleId)))];
+  const byId = Object.fromEntries(R.samples.map(s => [s.id, s]));
+  const items = ids.map(id => {
+    const s = byId[id] || (es.find(e => e.sampleId === id) || xs.find(x => x.sampleId === id) || {}).s || {};
+    const qx = xs.filter(x => x.sampleId === id), bx = qx.filter(x => x.result === 'Có vấn đề'), ex = es.filter(e => e.sampleId === id);
+    const sc = qx.map(x => +x.score).filter(v => v > 0);
+    return { id, s, qx, bx, ex, sc: sc.length ? (sc.reduce((a, b) => a + b, 0) / sc.length).toFixed(1) : '—' };
+  }).sort((a, b) => b.bx.length - a.bx.length || String(a.id).localeCompare(String(b.id)));
+  const uq = a => [...new Set(a.filter(Boolean))];
+  return `<div class="dpd"><p class="sub" style="margin:0 0 8px">${esc(d)} đã chấm <b>${items.length} mẫu</b> · ${es.length} lượt · mẫu nhiều vấn đề nhất ở trên</p>
+    ${items.map(it => {
+      const cause = uq(it.ex.flatMap(e => (e.causeIn || []).concat(e.causeOut || []))), sol = uq(it.ex.map(e => String(e.solution || '').trim()).filter(t => t && t !== '-'));
+      const own = uq(it.ex.flatMap(e => e.owners || []));
+      // lượt chấm kiểu cũ (4 mục) chưa có câu hỏi → lấy lỗi / mô tả theo mục
+      const old = it.bx.length ? [] : it.ex.flatMap(e => ATTRS.filter(([k]) => bad(e, k)).map(([k, n]) => ({ g: n, t: (e.tags[k] || []).join(', '), c: e.c[k] || '' })));
+      return `<div class="dps"><div class="dph"><b>${esc(it.id)}</b><span>${esc(it.s.brand || '')} · ${esc(it.s.flavor || '')}${it.s.sku ? ' · ' + esc(it.s.sku) : ''}</span>
+        <span class="orig">${it.s.origin === 'ORION' ? 'ORION' : 'ĐỐI THỦ'}</span>${it.s.mfd ? `<small class="mut">NSX ${dmy(it.s.mfd)}</small>` : ''}
+        <span class="dpn">${it.bx.length ? `<b class="r">${byQ(it.bx).length} câu có vấn đề</b>` : old.length ? `<b class="r">${old.length} mục có vấn đề</b>` : '<b class="g">Ổn</b>'} · ${it.ex.length} người chấm · điểm TB ${it.sc}</span></div>
+        ${it.bx.length || old.length ? `<ul>${byQ(it.bx).map(q => `<li><span class="at">${esc(q.g)}</span> ${esc(q.q)} <small class="mut">· ${q.n} người ghi có vấn đề${q.sc ? ' · điểm TB ' + q.sc : ''}</small>
+          ${q.tags.length ? `<br><span class="tg">${q.tags.map(([t, n]) => esc(t) + (n > 1 ? ` (${n})` : '')).join(', ')}</span>` : ''}${q.notes.length ? `<br><i>${q.notes.map(n => '“' + esc(n) + '”').join(' · ')}</i>` : ''}</li>`).join('')}
+          ${old.map(o => `<li><span class="at">${esc(o.g)}</span> ${esc(o.t)}${o.c ? `<br><i>“${esc(o.c)}”</i>` : ''}</li>`).join('')}</ul>` : ''}
+        ${cause.length || sol.length || own.length ? `<p class="dpe">${cause.length ? `<span><i>Nguyên nhân nghi ngờ:</i> ${esc(cause.join(', '))}</span>` : ''}${sol.length ? `<span><i>Giải pháp tạm:</i> ${esc(sol.join(' · '))}</span>` : ''}${own.length ? `<span><i>Bộ phận đề xuất xử lý:</i> ${esc(own.join(', '))}</span>` : ''}</p>` : ''}</div>`;
+    }).join('')}</div>`;
+}
 // 04/12 (anh Thái): kết quả đánh giá theo bộ phận chấm — mỗi bộ phận: số gói, lượt, % câu "Có vấn đề", điểm TB, hạng mục / lỗi hay gặp
 function byDept(evals, extra) {
   const ds = [...new Set(evals.map(e => e.dept).concat(extra.map(x => x.dept)).filter(Boolean))];
@@ -361,10 +410,11 @@ function byDept(evals, extra) {
   const mx = Math.max(10, ...rows.map(r => r.p));
   return `<div class="card"><h2>Kết quả đánh giá theo bộ phận</h2><p class="sub">Mỗi bộ phận chấm thấy gì · bộ phận ghi nhiều vấn đề nhất ở trên</p>
     <div class="scroll"><table class="tbl"><thead><tr><th>Bộ phận</th><th class="c">Gói</th><th class="c">Lượt</th><th style="min-width:150px">% câu "Có vấn đề"</th><th class="c">Điểm TB</th><th class="c">ORION</th><th class="c">Đối thủ</th><th style="min-width:220px">Vấn đề hay gặp</th></tr></thead><tbody>
-    ${rows.map(r => `<tr><td><b>${esc(r.d)}</b></td><td class="c">${r.np}</td><td class="c">${r.ne}</td>
+    ${rows.map(r => `<tr class="dprow ${openDp === r.d ? 'open' : ''}" data-dp="${esc(r.d)}" title="Bấm để xem mẫu và nhận xét của ${esc(r.d)}"><td><b><span class="dpx">${openDp === r.d ? '▾' : '▸'}</span> ${esc(r.d)}</b></td><td class="c">${r.np}</td><td class="c">${r.ne}</td>
       <td><div style="display:flex;align-items:center;gap:8px"><div class="track" style="flex:1;min-width:60px"><i style="width:${(r.p / mx * 100).toFixed(1)}%"></i></div><b style="white-space:nowrap">${r.p}%</b></div><small class="mut">${r.nb}/${r.nq} câu</small></td>
       <td class="c"><b>${r.all}</b></td><td class="c">${r.o}</td><td class="c">${r.c}</td>
-      <td>${r.g.length ? `<b>${r.g.map(([g, n]) => `${esc(g)} ${n}`).join(' · ')}</b><br><small class="mut">${r.t.map(([t, n]) => `${esc(t)} ${n}`).join(' · ')}</small>` : '—'}</td></tr>`).join('')}</tbody></table></div>
+      <td>${r.g.length ? `<b>${r.g.map(([g, n]) => `${esc(g)} ${n}`).join(' · ')}</b><br><small class="mut">${r.t.map(([t, n]) => `${esc(t)} ${n}`).join(' · ')}</small>` : '—'}</td></tr>`
+      + (openDp === r.d ? `<tr class="dpdet"><td colspan="8">${deptDetail(r.d, evals, extra)}</td></tr>` : '')).join('')}</tbody></table></div>
     <p class="note">Gói = số gói bộ phận đã chấm · Lượt = số lượt đánh giá · % tính trên số câu trả lời của bộ phận · Điểm TB = trung bình điểm câu trả lời, thang 9, 1 tốt → 9 kém</p></div>`;
 }
 
@@ -962,6 +1012,7 @@ function render() {
 }
 function bind() {
   document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { fOrigin = b.dataset.o; render(); });
+  document.querySelectorAll('tr[data-dp]').forEach(tr => tr.onclick = () => { openDp = openDp === tr.dataset.dp ? '' : tr.dataset.dp; const y = scrollY; render(); scrollTo(0, y); });
   const sel = $('#brand'); if (sel) sel.onchange = () => { fBrand = sel.value; render(); };
   const a4b = $('#a4btn'); if (a4b) a4b.onclick = openA4;
   document.querySelectorAll('[data-rt]').forEach(b => b.onclick = () => { tab = b.dataset.rt; try { localStorage.setItem('mqm-rep-tab', tab); } catch (e) {} render(); });
