@@ -278,19 +278,19 @@ small.sup { display: block; color: #8a8a8a; font-size: 11.5px; margin-top: 2px; 
 .phx .pt th small { display: block; font-weight: 600; font-size: 8.5px; margin-top: 1px; } .phx .pt th small.f { color: #d9b8f5; } .phx .pt th small.d { color: #a9c4ff; }
 .phx .pt td { border-bottom: 1px solid var(--line); border-right: 1px solid #eee; padding: 7px; vertical-align: top; } .phx .pt td:last-child { border-right: 0; }
 .phx .pt td.g { background: #fbeff1; }
-.phx .gt { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; } .phx .gt b { white-space: nowrap; font-size: 12px; color: var(--red); font-weight: 800; }
+.phx .gt { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; } .phx .gt b { white-space: nowrap; font-size: 11px; color: var(--red); font-weight: 800; }
 .phx .sc2 { white-space: nowrap; } .phx .sc2 i { font-style: normal; font-size: 12.5px; font-weight: 800; } .phx .sc2 small { color: var(--mut); font-size: 9px; }
 .phx .ok { color: #1f8a4c; } .phx .md { color: #c07a00; } .phx .lo { color: var(--red); }
-.phx .iss { margin: 6px 0 0; padding: 0 0 0 14px; } .phx .iss li { margin: 1px 0; font-size: 10.5px; } .phx .iss li::marker { color: var(--red); }
+.phx .iss { margin: 6px 0 0; padding: 0 0 0 14px; } .phx .iss li { margin: 1px 0; font-size: 9.5px; } .phx .iss li::marker { color: var(--red); }
 .phx .gsub { color: var(--mut); font-size: 9px; margin-top: 4px; }
 .phx .ph { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
-.phx .ph a, .phx .ph div { aspect-ratio: 1; border-radius: 4px; background: #eee center/cover; position: relative; overflow: hidden; display: block; }
+.phx .ph a, .phx .ph div { width: auto; height: auto; min-width: 0; aspect-ratio: 1; border-radius: 4px; background: #eee center/cover; position: relative; overflow: hidden; display: block; }
 .phx .ph img { width: 100%; height: 100%; max-width: 100%; object-fit: cover; display: block; } .phx .ph a.ld img:not([src]), .phx .ph a.noimg img { visibility: hidden; }
 .phx .ph span { position: absolute; left: 2px; bottom: 2px; background: rgba(0,0,0,.6); color: #fff; font-size: 7px; padding: 0 3px; border-radius: 2px; }
 .phx .more { margin-top: 4px; font-size: 8px; color: #888; text-align: center; white-space: nowrap; letter-spacing: -.1px; }
-.phx .lines { background: repeating-linear-gradient(#fff 0 17px, #efefef 17px 18px); font-size: 10.5px; line-height: 18px; white-space: pre-wrap; word-break: break-word; }
+.phx .lines { background: none; font-size: 9.5px; line-height: 14px; white-space: pre-wrap; word-break: break-word; }
 .phx td.f { color: var(--fqs); } .phx td.d { color: var(--dep); }
-.phx td.lines textarea { display: block; width: 100%; min-height: 72px; border: 0; padding: 0; margin: 0; resize: none; overflow: hidden; background: transparent; font: inherit; line-height: 18px; color: inherit; outline: none; }
+.phx td.lines textarea { display: block; width: 100%; min-height: 56px; border: 0; padding: 0; margin: 0; resize: none; overflow: hidden; background: transparent; font: inherit; line-height: 18px; color: inherit; outline: none; }
 .phx td.lines textarea::placeholder { color: #b0b0b0; font-style: italic; }
 .phx td.lines:focus-within { box-shadow: inset 0 0 0 1.5px currentColor; }
 .phx .pt0 { color: #b0b0b0; font-style: italic; }
@@ -316,7 +316,7 @@ small.sup { display: block; color: #8a8a8a; font-size: 11.5px; margin-top: 2px; 
 .phx .ppg .apx { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; } .phx .ppg .apx img { max-height: 100%; margin: 0; }
 .phx .apnone { text-align: center; color: #999; font-size: 12px; padding: 18px 0 6px; }
 /* ô nhập trong phiếu: bỏ khung bo tròn chung của app, giữ dạng "viết trên giấy" */
-#app .phx td.lines textarea, #app .phx td.lines textarea:focus { border: 0 !important; border-radius: 0 !important; padding: 0 !important; box-shadow: none !important; background: transparent !important; font-size: 10.5px !important; line-height: 18px !important; height: auto; min-height: 72px !important; width: 100% !important; color: inherit !important; }
+#app .phx td.lines textarea, #app .phx td.lines textarea:focus { border: 0 !important; border-radius: 0 !important; padding: 0 !important; box-shadow: none !important; background: transparent !important; font-size: 9.5px !important; line-height: 14px !important; height: auto; min-height: 56px !important; width: 100% !important; color: inherit !important; }
 #app .phx .sel select, #app .phx .sel select:focus { border: 0 !important; border-radius: 0 !important; padding: 1px 0 !important; height: auto !important; min-height: 0 !important; background: none !important; box-shadow: none !important; font-size: 9.5px !important; color: inherit !important; width: auto !important; }
 #app .phx .info input, #app .phx .info input:focus { border: 0 !important; border-bottom: 1px dotted #aaa !important; border-radius: 0 !important; padding: 1px 0 !important; height: auto !important; min-height: 0 !important; box-shadow: none !important; font-size: 12px !important; background: none !important; }
 #phHost { position: fixed; left: -4000px; top: 0; z-index: -1; }
@@ -867,7 +867,7 @@ async function pSave(dept, grp, body) {
 }
 // ô đang gõ dở (chưa gửi) giữ nguyên khi kết quả lưu ô khác trả về
 const pendingOf = (dept, grp) => { const o = {}; Object.keys(pTimers).forEach(k => { const [d, g, f] = k.split('\u0001'); if (d === dept && g === grp) { const el = document.querySelector(`[data-pf="${f}"][data-pd="${CSS.escape(d)}"][data-pg="${CSS.escape(g)}"]`); if (el) o[f] = el.value; } }); return o; };
-const grow = t => { if (t.tagName !== 'TEXTAREA') return; t.style.height = 'auto'; t.style.height = Math.max(72, t.scrollHeight) + 'px'; };
+const grow = t => { if (t.tagName !== 'TEXTAREA') return; t.style.height = 'auto'; t.style.height = Math.max(56, t.scrollHeight) + 'px'; };
 function phBind() {
   document.querySelectorAll('[data-pdept]').forEach(b => b.onclick = () => { selD = b.dataset.pdept; try { sessionStorage.setItem('mqmPhDept', selD); } catch (e) {} render(); });
   document.querySelectorAll('[data-pf]').forEach(t => { grow(t);
