@@ -1052,7 +1052,12 @@ function bind() {
 }
 // 11/11: hiện ngay bản lần trước trên máy này, rồi cập nhật ngầm
 const ckey = (q, kq) => 'impc:' + (PC.user() || {}).user + '|' + q + kq;
+// 11/12 (anh Thái): bỏ dòng "Nguyên nhân" khỏi phiếu mọi bộ phận; bộ phận không còn nhóm lỗi nào thì không có phiếu
+function dropCause(a) { if (!a || !a.ok || !a.depts) return a;
+  a.depts.forEach(d => { d.groups = (d.groups || []).filter(g => g.g !== 'Nguyên nhân'); }); a.depts = a.depts.filter(d => d.groups.length);
+  if (a.names) a.names = a.names.filter(n => a.depts.some(d => d.dept === n)); return a; }
 function apply(a, i) {
+  dropCause(a);
   // 11/12: a = phiếu cải thiện (api phieu)
   P = a && a.ok ? a : null; Perr = a && !a.ok ? (a.error || 'lỗi không rõ') : ''; if (a && a.cycle) cycle = a.cycle; months = (a && a.months) || months;
   I = i && i.ok ? i : null; Ierr = i && !i.ok ? (i.error || 'lỗi không rõ') : '';
@@ -1071,7 +1076,7 @@ async function load() {
     const [a, i] = await Promise.all([PC.get('phieu' + q + tq), canView() ? PC.get('issues' + q + tq) : Promise.resolve(null)]);
     if (!a.ok) { if (/đăng nhập|hết hạn|bị khoá/i.test(a.error || '')) return PC.toGate(); }
     try { localStorage.setItem(ckey(q, kq), JSON.stringify({ a, i: i && i.ok ? i : null })); } catch (e) {}
-    if (shown && (Object.keys(pTimers).length || pBusy || Object.keys(ownEdit).length)) { if (a.ok) P = a; if (i && i.ok) I = i; return; }   // đang sửa thì không vẽ lại
+    if (shown && (Object.keys(pTimers).length || pBusy || Object.keys(ownEdit).length)) { if (a.ok) P = dropCause(a); if (i && i.ok) I = i; return; }   // đang sửa thì không vẽ lại
     apply(a, i); const y = scrollY; render(); scrollTo(0, y);
   } catch (x) { if (shown) { toast('Chưa cập nhật được: ' + x.message); return; } $('#app').innerHTML = `<div class="empty">Không tải được (${esc(x.message)}). Kiểm tra mạng rồi tải lại trang.</div>`; }
 }
