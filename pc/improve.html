@@ -251,7 +251,7 @@ small.sup { display: block; color: #8a8a8a; font-size: 11.5px; margin-top: 2px; 
 .phtools b.r { color: var(--red); } .phtools .psv { color: #1f8a4c; font-size: 12.5px; margin-right: 8px; } .phtools .btn { margin-left: 6px; }
 .phdesk { background: #e9e9e9; border-radius: 14px; padding: 16px 0; overflow-x: auto; }
 .phx .ppr, .phx .ppg { width: 794px; margin: 0 auto; background: #fff; padding: 30px 34px 22px; font-size: 11px; line-height: 1.45; color: #111; }
-.phx .ppr + .ppr { margin-top: 16px; }
+.phx .ppr + .ppr { margin-top: 16px; } .phx .ppr.a4 { min-height: 1123px; display: flex; flex-direction: column; } .phx .ppr.a4 > .foot { margin-top: auto; padding-top: 4px; }
 .phx .ppg { height: 1123px; display: flex; flex-direction: column; margin-bottom: 16px; overflow: hidden; }
 .phx .pbody { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
 .phx .top { display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 3px solid var(--red); padding-bottom: 9px; }
@@ -825,8 +825,8 @@ function phTab() {
   const tools = `<div class="phtools"><span>${P.me.all ? 'Đang xem phiếu của' : 'Phiếu của bộ phận'} <b class="r">${esc(d.dept)}</b> · ${d.nS} mẫu · ${d.groups.length} nhóm lỗi${canDep(d.dept) ? ' · tự lưu khi điền' : ''}</span>
     <span><span class="psv" id="psv">${esc(pSv)}</span><button class="btn gray sm2" data-ppdf="1">⬇ Tải PDF${P.me.all ? ' bộ phận này' : ' phiếu'}</button>${P.me.all && P.depts.length > 1 ? '<button class="btn sm2" data-ppdf="all">⬇ Tải PDF tất cả bộ phận</button>' : ''}</span></div>`;
   const apn = f => { const i = AP.findIndex(a => a.f.id === f.id); return i < 0 ? '' : `Phụ lục A${i + 1}`; };
-  const form = `<div class="ppr">${phHead(d, mon, true)}<table class="pt">${PH_COLS}<tbody>${d.groups.map(g => phRow(d, g, true, null, apn)).join('')}</tbody></table>${PH_LEG}</div>`;
-  const aps = AP.length ? AP.map((a, i) => `<div class="ppr" id="ap-${esc(a.f.id)}">${apHead(d, a, i, mon)}<div class="apx" data-fid="${esc(a.f.id)}">Đang tải tài liệu…</div></div>`).join('')
+  const form = `<div class="ppr a4">${phHead(d, mon, true)}<table class="pt">${PH_COLS}<tbody>${d.groups.map(g => phRow(d, g, true, null, apn)).join('')}</tbody></table>${PH_LEG}<div class="foot"><span>Nguồn: kết quả đánh giá cảm quan MQM ${esc(mon.toLowerCase())} · ảnh do người chấm chụp</span><span>${esc(d.dept)}</span></div></div>`;
+  const aps = AP.length ? AP.map((a, i) => `<div class="ppr a4" id="ap-${esc(a.f.id)}">${apHead(d, a, i, mon)}<div class="apx" data-fid="${esc(a.f.id)}">Đang tải tài liệu…</div></div>`).join('')
     : `<div class="ppr"><div class="apnone">Phụ lục: chưa có minh chứng. Bấm <b>⬆ Tải minh chứng</b> ở cột Hạn · trạng thái, tài liệu (ảnh / PDF) tự nối vào đây.</div></div>`;
   return `${chips}${tools}<div class="phdesk phx">${form}${aps}</div>`;
 }
