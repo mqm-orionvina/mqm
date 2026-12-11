@@ -201,7 +201,7 @@ PC.PC_ONLY = ['setup.html', 'report.html', 'improve.html'];
   const OK_TAGS = ['B', 'STRONG', 'I', 'EM', 'CODE', 'BR'];
   let tip = null;
   const showTip = q => { if (!tip) { tip = document.createElement('div'); tip.className = 'pc-tip'; document.body.appendChild(tip); }
-    tip.textContent = q.dataset.tip; tip.style.display = 'block';
+    tip.textContent = q._h ? q._h.textContent.replace(/\s+/g, ' ').trim() : q.dataset.tip; tip.style.display = 'block';
     const r = q.getBoundingClientRect(), w = Math.min(320, innerWidth - 24); tip.style.width = 'auto'; tip.style.maxWidth = w + 'px';
     const tw = tip.offsetWidth, th = tip.offsetHeight; let x = r.left + r.width / 2 - tw / 2; x = Math.max(12, Math.min(innerWidth - tw - 12, x));
     let y = r.bottom + 8; if (y + th > innerHeight - 8) y = r.top - th - 8; tip.style.left = x + 'px'; tip.style.top = y + 'px'; };
@@ -217,8 +217,13 @@ PC.PC_ONLY = ['setup.html', 'report.html', 'improve.html'];
     else if (!t) { h.replaceWith(q); }
     else h.style.display = 'none';
   };
+  // 11/12 (anh Thái): dòng mô tả dưới tiêu đề trang (h1 + p) cũng thành dấu ? cạnh tiêu đề; trang đổi chữ mô tả / tiêu đề thì ? vẫn đọc chữ mới
+  const SUB = 'header.head h1 + p, .hero h1 + p';
+  const sub = p => { const h = p.previousElementSibling; if (!h || !p.textContent.trim()) return; p.style.display = 'none';
+    if (h.querySelector(':scope > .pc-q')) return; const q = document.createElement('span'); q.className = 'pc-q pc-qh'; q.tabIndex = 0; q.textContent = '?'; q._h = p; q.setAttribute('aria-label', 'Giải thích'); h.appendChild(q); };
+  const subs = () => document.querySelectorAll(SUB).forEach(sub);
   const scan = root => { if (root.nodeType !== 1) return; if (root.classList && root.classList.contains('hint')) conv(root); root.querySelectorAll && root.querySelectorAll('.hint').forEach(conv); };
-  const go = () => { scan(document.body); new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(scan))).observe(document.body, { childList: true, subtree: true }); };
+  const go = () => { scan(document.body); subs(); new MutationObserver(ms => { ms.forEach(m => m.addedNodes.forEach(scan)); subs(); }).observe(document.body, { childList: true, subtree: true }); };
   document.body ? go() : document.addEventListener('DOMContentLoaded', go);
   document.addEventListener('mouseover', e => { const q = e.target.closest && e.target.closest('.pc-q'); if (q) showTip(q); });
   document.addEventListener('mouseout', e => { if (e.target.closest && e.target.closest('.pc-q')) hideTip(); });
@@ -238,7 +243,7 @@ PC.yymm = c => { const m = String(c || '').match(/^\d{2}(\d{2})-(\d{2})$/); retu
 (() => {
   const s = document.createElement('style');
   s.textContent = `
-  .pc-q{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e9e9e9;color:#111;font:800 12px/1 "Segoe UI",system-ui,Arial,sans-serif;cursor:help;margin-left:8px;vertical-align:middle;flex:none;user-select:none;letter-spacing:0}
+  .pc-q{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e9e9e9;color:#111;font:800 12px/1 "Segoe UI",system-ui,Arial,sans-serif;cursor:help;margin-left:8px;vertical-align:middle;flex:none;user-select:none;letter-spacing:0}.pc-q.pc-qh,.pc-q.pc-qh:hover,.pc-q.pc-qh:focus{width:15px;height:15px;font-size:10px;font-weight:700;margin-left:6px;position:relative;top:-14px;background:transparent!important;color:#aaa!important;box-shadow:inset 0 0 0 1.2px #ccc!important;outline:none}.pc-q.pc-qh:hover{color:#666!important;box-shadow:inset 0 0 0 1.2px #999!important}
   .pc-q:hover,.pc-q:focus{background:#111;color:#fff;outline:none}
   .pc-tip{position:fixed;z-index:200;display:none;background:#111;color:#fff;padding:9px 13px;border-radius:12px;font:500 13px/1.5 "Segoe UI",system-ui,Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.2);pointer-events:none;white-space:normal}
   .pc-only-block body>*:not(.pc-only):not(.pc-bar){display:none!important}
