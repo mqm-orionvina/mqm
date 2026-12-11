@@ -240,6 +240,87 @@ small.sup { display: block; color: #8a8a8a; font-size: 11.5px; margin-top: 2px; 
 .mp-body { font-family: Arial, sans-serif; font-size: 13.5px; color: #222; line-height: 1.55; background: #fafafa; border-radius: 12px; padding: 4px 14px; max-height: 420px; overflow: auto; user-select: text; }
 .mp-body table { margin: 6px 0; } .mp-body a { color: #c8102e; }
 .btn.sm { padding: 6px 10px; font-size: 12.5px; }
+/* 11/12 (anh Thái): Phiếu cải thiện chất lượng theo bộ phận, điền thẳng trên phiếu A4 */
+.phx { --red: #c8102e; --mut: #6b6b6b; --soft: #f4f4f4; --line: #d9d9d9; --fqs: #7a3fb0; --dep: #1f4fa3; }
+.phchips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+.phchips .lab { color: #6b6b6b; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-right: 4px; }
+.phchips button { border: 1px solid #ddd; border-radius: 999px; padding: 6px 14px; background: #fff; font: inherit; font-weight: 600; font-size: 13.5px; cursor: pointer; color: #111; }
+.phchips button small { color: #888; margin-left: 4px; } .phchips button.on { background: #111; color: #fff; border-color: #111; } .phchips button.on small { color: #ccc; }
+.pdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: middle; } .pd0 { background: #c8102e; } .pd1 { background: #e0a000; } .pd2 { background: #1f8a4c; }
+.phtools { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; color: #555; font-size: 14px; }
+.phtools b.r { color: var(--red); } .phtools .psv { color: #1f8a4c; font-size: 12.5px; margin-right: 8px; } .phtools .btn { margin-left: 6px; }
+.phdesk { background: #e9e9e9; border-radius: 14px; padding: 16px 0; overflow-x: auto; }
+.phx .ppr, .phx .ppg { width: 794px; margin: 0 auto; background: #fff; padding: 30px 34px 22px; font-size: 11px; line-height: 1.45; color: #111; }
+.phx .ppr + .ppr { margin-top: 16px; }
+.phx .ppg { height: 1123px; display: flex; flex-direction: column; margin-bottom: 16px; overflow: hidden; }
+.phx .pbody { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+.phx .top { display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 3px solid var(--red); padding-bottom: 9px; }
+.phx .brand { display: flex; gap: 10px; align-items: center; } .phx .brand svg, .phx .brand img { height: 28px; width: auto; }
+.phx .brand b { display: block; font-size: 18px; } .phx .brand small { color: var(--red); font-weight: 700; letter-spacing: .18em; font-size: 9px; }
+.phx .no { text-align: right; font-size: 10px; color: var(--mut); } .phx .no b { display: block; color: #111; font-size: 13px; }
+.phx .mini { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--red); padding-bottom: 6px; margin-bottom: 8px; font-size: 11px; } .phx .mini b { color: var(--red); }
+.phx .info { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; border: 1px solid var(--line); border-radius: 8px; margin-top: 10px; overflow: hidden; }
+.phx .info > div { padding: 6px 10px; border-right: 1px solid var(--line); } .phx .info > div:last-child { border-right: 0; }
+.phx .info small, .phx .sign small { display: block; color: var(--mut); font-size: 8.5px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+.phx .info b { font-size: 12.5px; } .phx .info .dept b { color: var(--red); font-size: 16px; }
+.phx .info input { width: 100%; border: 0; border-bottom: 1px dotted #aaa; font: inherit; font-size: 12px; font-weight: 700; padding: 1px 0; color: var(--dep); background: none; outline: none; }
+.phx .info input:focus { border-bottom-color: var(--dep); }
+.phx .sign { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.phx .sign div { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; height: 58px; display: flex; flex-direction: column; }
+.phx .sign span { margin-top: auto; color: #aaa; font-size: 9px; border-top: 1px dotted #bbb; padding-top: 2px; }
+.phx .kpis2 { display: flex; gap: 6px; margin-top: 8px; }
+.phx .kpi2 { flex: 1; background: var(--soft); border-radius: 8px; padding: 5px 9px; } .phx .kpi2 b { font-size: 15px; display: block; line-height: 1.15; } .phx .kpi2 span { color: var(--mut); font-size: 9.5px; }
+.phx .kpi2.r { background: var(--red); color: #fff; } .phx .kpi2.r span { color: #ffd5dc; }
+.phx h3 { margin: 12px 0 5px; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--mut); display: flex; justify-content: space-between; }
+.phx h3 em { font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.phx table.pt { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.phx .pt th { background: #111; color: #fff; font-size: 10px; text-align: left; padding: 5px 7px; font-weight: 700; vertical-align: bottom; }
+.phx .pt th small { display: block; font-weight: 600; font-size: 8.5px; margin-top: 1px; } .phx .pt th small.f { color: #d9b8f5; } .phx .pt th small.d { color: #a9c4ff; }
+.phx .pt td { border-bottom: 1px solid var(--line); border-right: 1px solid #eee; padding: 7px; vertical-align: top; } .phx .pt td:last-child { border-right: 0; }
+.phx .pt td.g { background: #fbeff1; }
+.phx .gt { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; } .phx .gt b { white-space: nowrap; font-size: 12px; color: var(--red); font-weight: 800; }
+.phx .sc2 { white-space: nowrap; } .phx .sc2 i { font-style: normal; font-size: 12.5px; font-weight: 800; } .phx .sc2 small { color: var(--mut); font-size: 9px; }
+.phx .ok { color: #1f8a4c; } .phx .md { color: #c07a00; } .phx .lo { color: var(--red); }
+.phx .iss { margin: 6px 0 0; padding: 0 0 0 14px; } .phx .iss li { margin: 1px 0; font-size: 10.5px; } .phx .iss li::marker { color: var(--red); }
+.phx .gsub { color: var(--mut); font-size: 9px; margin-top: 4px; }
+.phx .ph { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
+.phx .ph a, .phx .ph div { aspect-ratio: 1; border-radius: 4px; background: #eee center/cover; position: relative; overflow: hidden; display: block; }
+.phx .ph img { width: 100%; height: 100%; max-width: 100%; object-fit: cover; display: block; } .phx .ph a.ld img:not([src]), .phx .ph a.noimg img { visibility: hidden; }
+.phx .ph span { position: absolute; left: 2px; bottom: 2px; background: rgba(0,0,0,.6); color: #fff; font-size: 7px; padding: 0 3px; border-radius: 2px; }
+.phx .more { margin-top: 4px; font-size: 8px; color: #888; text-align: center; white-space: nowrap; letter-spacing: -.1px; }
+.phx .lines { background: repeating-linear-gradient(#fff 0 17px, #efefef 17px 18px); font-size: 10.5px; line-height: 18px; white-space: pre-wrap; word-break: break-word; }
+.phx td.f { color: var(--fqs); } .phx td.d { color: var(--dep); }
+.phx td.lines textarea { display: block; width: 100%; min-height: 72px; border: 0; padding: 0; margin: 0; resize: none; overflow: hidden; background: transparent; font: inherit; line-height: 18px; color: inherit; outline: none; }
+.phx td.lines textarea::placeholder { color: #b0b0b0; font-style: italic; }
+.phx td.lines:focus-within { box-shadow: inset 0 0 0 1.5px currentColor; }
+.phx .pt0 { color: #b0b0b0; font-style: italic; }
+.phx td.dd { position: relative; padding-bottom: 34px; font-size: 9.5px; } .phx td.dd > b { display: block; }
+.phx .sel { margin-top: 5px; display: flex; align-items: center; gap: 5px; border: 1px solid #ccc; border-radius: 5px; padding: 1px 6px; font-size: 9.5px; color: #333; background: #fff; position: relative; }
+.phx .sel i { width: 7px; height: 7px; border-radius: 50%; flex: none; background: #bbb; } .phx .sel i.d0 { background: var(--red); } .phx .sel i.d1 { background: #e0a000; } .phx .sel i.d2 { background: #1f8a4c; }
+.phx .sel select { flex: 1; min-width: 0; border: 0; background: none; font: inherit; color: inherit; padding: 1px 0; outline: none; cursor: pointer; }
+.phx .sel select:disabled { cursor: default; opacity: 1; -webkit-appearance: none; appearance: none; }
+.phx .sel em { font-style: normal; margin-left: auto; color: #888; font-size: 10px; }
+.phx .att2 { margin-top: 5px; font-size: 8.5px; color: #555; word-break: break-all; display: flex; gap: 3px; align-items: flex-start; }
+.phx .att2 a { color: #555; text-decoration: none; cursor: pointer; } .phx .att2 a:hover { text-decoration: underline; }
+.phx .att2 button { border: 0; background: none; color: var(--red); cursor: pointer; font-size: 11px; line-height: 1; padding: 0 2px; margin-left: auto; }
+.phx .uprow { position: absolute; left: 7px; right: 5px; bottom: 6px; display: flex; align-items: flex-end; justify-content: space-between; gap: 4px; }
+.phx .up2 { display: inline-block; border: 1px solid #bbb; border-radius: 5px; padding: 1px 5px; font-size: 9px; color: #333; background: #fafafa; white-space: nowrap; cursor: pointer; }
+.phx .up2:hover { border-color: var(--dep); color: var(--dep); } .phx .up2.busy { opacity: .6; cursor: progress; }
+.phx .apn { font-size: 8px; color: #999; white-space: nowrap; }
+.phx .legend { display: flex; gap: 12px; font-size: 9.5px; color: var(--mut); margin: 4px 0 0; } .phx .legend i { font-style: normal; font-weight: 700; }
+.phx .foot { display: flex; justify-content: space-between; color: var(--mut); font-size: 8.5px; margin-top: 6px; border-top: 1px solid #eee; padding-top: 4px; }
+.phx .aph { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--dep); padding-bottom: 6px; }
+.phx .aph b { font-size: 15px; } .phx .aph b em { font-style: normal; color: #fff; background: var(--dep); border-radius: 4px; padding: 0 6px; margin-right: 6px; }
+.phx .apm { color: var(--mut); font-size: 10px; margin-top: 6px; }
+.phx .apx { margin-top: 10px; text-align: center; color: #999; font-size: 12px; } .phx .apx img { display: block; max-width: 100%; margin: 0 auto 10px; border: 1px solid #eee; }
+.phx .ppg .apx { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; } .phx .ppg .apx img { max-height: 100%; margin: 0; }
+.phx .apnone { text-align: center; color: #999; font-size: 12px; padding: 18px 0 6px; }
+/* ô nhập trong phiếu: bỏ khung bo tròn chung của app, giữ dạng "viết trên giấy" */
+#app .phx td.lines textarea, #app .phx td.lines textarea:focus { border: 0 !important; border-radius: 0 !important; padding: 0 !important; box-shadow: none !important; background: transparent !important; font-size: 10.5px !important; line-height: 18px !important; height: auto; min-height: 72px !important; width: 100% !important; color: inherit !important; }
+#app .phx .sel select, #app .phx .sel select:focus { border: 0 !important; border-radius: 0 !important; padding: 1px 0 !important; height: auto !important; min-height: 0 !important; background: none !important; box-shadow: none !important; font-size: 9.5px !important; color: inherit !important; width: auto !important; }
+#app .phx .info input, #app .phx .info input:focus { border: 0 !important; border-bottom: 1px dotted #aaa !important; border-radius: 0 !important; padding: 1px 0 !important; height: auto !important; min-height: 0 !important; box-shadow: none !important; font-size: 12px !important; background: none !important; }
+#phHost { position: fixed; left: -4000px; top: 0; z-index: -1; }
+.mlist summary { font-size: 15px; }
 .mp-act { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid #f2f2f2; } .mp-act small { color: #888; }
 @media (max-width: 760px) { .mp-f { grid-template-columns: 1fr; } }
 body.ro [data-conf], body.ro [data-rej], body.ro [data-unc], body.ro [data-rmo], body.ro .oadd, body.ro #mail, body.ro [data-rm], body.ro [data-rmn], body.ro .ev .add, body.ro [data-save] { display: none !important; }
@@ -274,8 +355,8 @@ const canImp = () => PC.can('impManage');
 // 16/11: tài khoản chỉ xem (PC.IMP_VIEWERS, vd rd-snack): thấy cả 3 tab con, mọi nút xác nhận / gửi mail / lưu đều ẩn
 const canView = () => canImp() || PC.impViewer();
 const ro = () => !canImp() && PC.impViewer();
-let stab = url.get('tab') === 'prog' || !canView() ? 'prog' : (() => { try { return sessionStorage.getItem('mqmImpTab') || 'list'; } catch (e) { return 'list'; } })();
-let Ierr = '', cycle = LINK.c || PC.month(), I = null, A = null, months = [], keyDept = '', fDept = LINK.d || '', fSt = 'all', busy = false;
+// 11/12: còn 2 tab con: mail (Nội dung email) · phieu (Phiếu cải thiện); link cũ ?tab=prog → Phiếu
+let stab = url.get('tab') === 'prog' || url.get('tab') === 'phieu' || !canView() ? 'phieu' : (() => { try { const s = sessionStorage.getItem('mqmImpTab'); return s === 'phieu' ? 'phieu' : 'mail'; } catch (e) { return 'mail'; } })();let Ierr = '', cycle = LINK.c || PC.month(), I = null, A = null, months = [], keyDept = '', fDept = LINK.d || '', fSt = 'all', busy = false;
 const ownEdit = {};   // iid → owners đang sửa ở sub-tab 1
 const edits = {};     // aid → form kết quả cải tiến đang sửa
 const today = new Date().toISOString().slice(0, 10);
@@ -377,10 +458,10 @@ function listTab() {
       <td class="c-txt"><b>${(x.what || []).length} vấn đề</b>${descH(x)}</td><td class="c-act"><button class="btn gray" data-unc="${esc(x.key)}">Khôi phục</button></td></tr>`).join('')}</tbody></table></details>` : '');
 }
 // ---------- Sub-tab 2: Đã xác nhận ----------
-function confTab() {
+function confTab(noMail) {
   const xs = grp(I.confirmed, true), todo = I.confirmed.filter(x => !x.mailedAt && (x.owners || []).length).length;
   // 11/11: bảng dòng như Danh sách cải thiện; cuối dòng nút × trả về tab 1 (khi chưa gửi mail)
-  return mailPanel(todo) + `<div class="bar1"><span class="sp">${I.confirmed.length} lượt đã xác nhận (${xs.length} mẫu) · ${todo} chưa gửi mail.</span>
+  return (noMail ? '' : mailPanel(todo)) + `<div class="bar1"><span class="sp">${I.confirmed.length} lượt đã xác nhận (${xs.length} mẫu) · ${todo} chưa gửi mail.</span>
       <button class="btn gray" id="xls" ${xs.length ? '' : 'disabled'}>⬇ Tải danh sách (Excel)</button></div>` +
     (xs.length ? `<div class="tw2"><table class="rows"><thead><tr><th class="w1">Mẫu</th><th class="w2">Bộ phận đánh giá</th><th>Nội dung</th><th class="w4">Bộ phận xử lý</th><th class="w6">Trạng thái</th><th class="w7"></th></tr></thead><tbody>${xs.map(x => `<tr>
       <td class="c-day"><b>${esc(x.sampleId)}</b>${skuLines(x)}<small>${esc(fmtAt(x.at))}</small>${nEv(x)}</td><td class="c-dep">${dtags(x)}</td>
@@ -679,7 +760,200 @@ async function progPdf() {
   } catch (x) { toast('Chưa tạo được PDF: ' + x.message); }
   finally { if (!window.__noPdf) host.remove(); b.disabled = false; b.textContent = '⬇ Tải PDF'; }
 }
+// ---------- 11/12 (anh Thái): Phiếu cải thiện chất lượng — 1 phiếu A4 / bộ phận, điền thẳng trên phiếu ----------
+// FQS điền Tóm tắt vấn đề; bộ phận xử lý điền Nguyên nhân · hiện trạng, Action plan, chọn trạng thái, tải minh chứng → tự nối thành Phụ lục dưới phiếu.
+// Admin / FQS thấy mọi bộ phận (thanh chọn bộ phận); tài khoản bộ phận chỉ thấy phiếu của mình. Tự lưu khi gõ.
+let P = null, Perr = '', selD = (() => { try { return sessionStorage.getItem('mqmPhDept') || ''; } catch (e) { return ''; } })(), pSv = '';
+const PST = ['Chưa cải thiện', 'Cải thiện 1 phần', 'Đã xong'];
+const PDOT = ['d0', 'd1', 'd2'];
+const stI = s => PST.indexOf(s);
+const scC = v => v == null ? '' : v < 3.5 ? 'ok' : v < 6.5 ? 'md' : 'lo';
+const capF = s => s.charAt(0).toUpperCase() + s.slice(1);
+// tên lỗi ngắn: bỏ phần trong ngoặc, "A / B" tách 2 dòng
+const shortT = tags => { const out = []; (tags || []).forEach(([t]) => String(t).replace(/\s*\([^)]*\)?/g, '').split(/\s+\/\s+/).forEach(x => { x = capF(x.trim()); if (x && !out.includes(x)) out.push(x); })); return out.slice(0, 6); };
+const facOf = d => /MP$/.test(d) ? 'Mỹ Phước (MPF)' : /YP$/.test(d) ? 'Yên Phong (YPF)' : '—';
+const curD = () => P && P.depts.length ? (P.depts.find(d => d.dept === selD) || P.depts[0]) : null;
+const canSum = () => !!P && P.me.mgr && !ro();
+const canDep = d => !!P && !ro() && (P.me.mgr || (!P.me.all && P.me.dept === d));
+const deptSt = d => { const s = d.groups.map(g => stI(g.row.status)); return s.length && s.every(x => x === 2) ? 2 : s.some(x => x >= 1) ? 1 : 0; };
+const apList = d => { const out = []; d.groups.forEach(g => (g.row.files || []).forEach(f => out.push({ f, g: g.g }))); return out; };
+const pLogo = () => typeof PC_LOGO === 'string' ? PC_LOGO : '';
+function phHead(d, mon, edit) {
+  const i = P.names.indexOf(d.dept), nm = P.names.length, done = d.groups.filter(g => stI(g.row.status) === 2).length;
+  return `<div class="top"><div class="brand">${pLogo()}<div><small>MQM ORION VINA</small><b>Phiếu cải thiện chất lượng</b></div></div>
+      <div class="no"><b>${esc(mon)}</b>Phiếu ${String(i + 1).padStart(2, '0')} / ${String(nm).padStart(2, '0')} bộ phận</div></div>
+    <div class="info"><div class="dept"><small>Bộ phận xử lý</small><b>${esc(d.dept)}</b></div><div><small>Nhà máy</small><b>${esc(facOf(d.dept))}</b></div>
+      <div><small>Hạn hoàn thành</small><b>${dmy(d.when) || '—'}</b></div>
+      <div><small>Người phụ trách</small>${edit && canDep(d.dept) ? `<input data-pf="owner" data-pd="${esc(d.dept)}" data-pg="" value="${esc(d.head.owner)}" placeholder="Họ tên · bộ phận" maxlength="120">` : `<b>${esc(d.head.owner) || '<span style="color:#aaa;font-weight:400">—</span>'}</b>`}</div></div>
+    <div class="sign"><div><small>Người lập (bộ phận)</small><span>Họ tên · ngày</span></div><div><small>Trưởng bộ phận duyệt</small><span>Họ tên · ngày</span></div><div><small>FQS xác nhận</small><span>Họ tên · ngày</span></div></div>
+    <div class="kpis2"><div class="kpi2"><b>${d.nS}</b><span>mẫu có vấn đề</span></div><div class="kpi2"><b>${d.groups.length}</b><span>nhóm lỗi</span></div>
+      <div class="kpi2"><b>${apList(d).length}</b><span>tài liệu phụ lục</span></div><div class="kpi2 r"><b>${done}/${d.groups.length}</b><span>nhóm lỗi đã xong</span></div></div>
+    <h3>Vấn đề · kế hoạch hành động <em>Điểm TB thang 9 · 1–3 tốt · 4–6 trung bình · 7–9 kém</em></h3>`;
+}
+const PH_COLS = `<colgroup><col style="width:17%"><col style="width:16%"><col style="width:14%"><col style="width:16%"><col style="width:17%"><col style="width:20%"></colgroup>
+  <thead><tr><th>Nhóm lỗi · điểm</th><th>Tóm tắt vấn đề<small class="f">● FQS điền</small></th><th>Hình ảnh</th><th>Nguyên nhân · hiện trạng<small class="d">● Bộ phận xử lý điền</small></th><th>Action plan<small class="d">● Bộ phận xử lý điền</small></th><th>Hạn · trạng thái</th></tr></thead>`;
+const PH_LEG = `<div class="legend"><span><i style="color:var(--fqs)">●</i> FQS điền tóm tắt vấn đề</span><span><i style="color:var(--dep)">●</i> Bộ phận xử lý điền nguyên nhân, action plan, chọn trạng thái và tải minh chứng → tự nối vào cuối phiếu thành Phụ lục</span></div>`;
+// 1 dòng nhóm lỗi; edit = trên màn hình (ô nhập), không edit = bản PDF (chữ); PH = ảnh cho PDF; apn(f) = chữ "Phụ lục …" của file
+function phRow(d, g, edit, PH, apn) {
+  const r = g.row, si = stI(r.status), ed = edit && canDep(d.dept), es = edit && canSum();
+  const cell = (k, cls, can, ph) => can ? `<td class="lines ${cls}"><textarea data-pf="${k}" data-pd="${esc(d.dept)}" data-pg="${esc(g.g)}" placeholder="${ph}" maxlength="3000">${esc(r[k])}</textarea></td>`
+    : `<td class="lines ${cls}">${r[k] ? esc(r[k]) : `<span class="pt0">${edit ? '—' : ''}</span>`}</td>`;
+  const pics = g.photos.map(p => { const t = PH ? PH[p.id] : (p.t || TH[p.id] || '');
+    return PH ? `<div style="${t ? `background-image:url('${t}')` : ''}"><span>${esc(p.sid)}</span></div>`
+      : `<a href="${driveUrl(p.id)}" data-pid="${esc(p.id)}" data-t="${esc(t)}" class="${t ? '' : 'ld'}"><img ${t ? `src="${t}"` : ''} alt=""><span>${esc(p.sid)}</span></a>`; }).join('');
+  const files = (r.files || []).map(f => `<div class="att2"><span>📎</span>${edit ? `<a data-goap="${esc(f.id)}">${esc(f.n)}</a>${ed ? `<button data-prm="${esc(f.id)}" data-pd="${esc(d.dept)}" data-pg="${esc(g.g)}" title="Bỏ tài liệu" aria-label="Bỏ ${esc(f.n)}">×</button>` : ''}` : `<span>${esc(f.n)}</span>`}</div>`).join('');
+  const sel = ed ? `<div class="sel"><i class="${PDOT[si] || ''}"></i><select data-pst data-pd="${esc(d.dept)}" data-pg="${esc(g.g)}" aria-label="Trạng thái ${esc(g.g)}">${si < 0 ? '<option value="">Chọn trạng thái</option>' : ''}${PST.map(s => `<option ${s === r.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>`
+    : `<div class="sel"><i class="${PDOT[si] || ''}"></i><span>${esc(r.status || 'Chưa chọn')}</span></div>`;
+  const ap = (r.files || []).length ? apn(r.files[0]) : '';
+  return `<tr><td class="g"><div class="gt"><b>${esc(g.g)}</b>${g.score != null ? `<span class="sc2"><i class="${scC(g.score)}">${g.score}</i><small>/ 9</small></span>` : ''}</div>
+      <ul class="iss">${shortT(g.tags).map(t => `<li>${esc(t)}</li>`).join('')}</ul><div class="gsub">${g.nS} mẫu</div></td>
+    ${cell('summary', 'f', es, 'FQS tóm tắt vấn đề…')}
+    <td>${g.photos.length ? `<div class="ph">${pics}</div>` : '<span class="pt0" style="font-size:9px">Không có ảnh</span>'}${g.nPh > 4 ? `<div class="more">+ ${g.nPh - 4} ảnh ở chi tiết Report</div>` : ''}</td>
+    ${cell('cause', 'd', ed, 'Nguyên nhân / số đo…')}${cell('plan', 'd', ed, '1. …\n2. …')}
+    <td class="dd"><b>Hạn ${dmy(d.when) || '—'}</b>${sel}${files}
+      <div class="uprow">${ed ? `<label class="up2">⬆ Tải minh chứng<input type="file" accept="image/*,application/pdf" multiple hidden data-pfile data-pd="${esc(d.dept)}" data-pg="${esc(g.g)}"></label>` : '<span></span>'}${ap ? `<span class="apn">${ap}</span>` : ''}</div></td></tr>`;
+}
+// trang phụ lục (màn hình: 1 khối / file; PDF: 1 trang / trang của file)
+const apHead = (d, a, i, mon, sub) => `<div class="aph"><b><em>A${i + 1}</em>Phụ lục · Tài liệu cải thiện · ${esc(a.g)}</b><span style="font-size:10px;color:var(--mut)">${esc(d.dept)} · ${esc(mon)}</span></div>
+  <div class="apm">${esc(a.f.n)}${a.f.at ? ' · tải lên ' + esc(fmtAt(a.f.at)) : ''} · nhóm lỗi ${esc(a.g)}${sub || ''}</div>`;
+function phTab() {
+  if (Perr) return `<div class="empty">${esc(Perr)}</div>`;
+  if (!P) return '<div class="empty">Đang tải…</div>';
+  const d = curD(); if (!d) return `<div class="empty">Chưa có phiếu cải thiện ${PC.monthLabel(P.cycle).toLowerCase()}. Phiếu hiện ở đây khi FQS bấm "Đồng ý" cho vấn đề của bộ phận.</div>`;
+  selD = d.dept; const mon = PC.monthLabel(P.cycle), AP = apList(d);
+  const chips = P.me.all ? `<div class="phchips"><span class="lab">Bộ phận</span>${P.depts.map(x => `<button class="${x.dept === d.dept ? 'on' : ''}" data-pdept="${esc(x.dept)}"><span class="pdot pd${[0, 1, 2][deptSt(x)]}"></span>${esc(x.dept)}<small>${x.nS}</small></button>`).join('')}</div>` : '';
+  const tools = `<div class="phtools"><span>${P.me.all ? 'Đang xem phiếu của' : 'Phiếu của bộ phận'} <b class="r">${esc(d.dept)}</b> · ${d.nS} mẫu · ${d.groups.length} nhóm lỗi${canDep(d.dept) ? ' · tự lưu khi điền' : ''}</span>
+    <span><span class="psv" id="psv">${esc(pSv)}</span><button class="btn gray sm2" data-ppdf="1">⬇ Tải PDF${P.me.all ? ' bộ phận này' : ' phiếu'}</button>${P.me.all && P.depts.length > 1 ? '<button class="btn sm2" data-ppdf="all">⬇ Tải PDF tất cả bộ phận</button>' : ''}</span></div>`;
+  const apn = f => { const i = AP.findIndex(a => a.f.id === f.id); return i < 0 ? '' : `Phụ lục A${i + 1}`; };
+  const form = `<div class="ppr">${phHead(d, mon, true)}<table class="pt">${PH_COLS}<tbody>${d.groups.map(g => phRow(d, g, true, null, apn)).join('')}</tbody></table>${PH_LEG}</div>`;
+  const aps = AP.length ? AP.map((a, i) => `<div class="ppr" id="ap-${esc(a.f.id)}">${apHead(d, a, i, mon)}<div class="apx" data-fid="${esc(a.f.id)}">Đang tải tài liệu…</div></div>`).join('')
+    : `<div class="ppr"><div class="apnone">Phụ lục: chưa có minh chứng. Bấm <b>⬆ Tải minh chứng</b> ở cột Hạn · trạng thái, tài liệu (ảnh / PDF) tự nối vào đây.</div></div>`;
+  return `${chips}${tools}<div class="phdesk phx">${form}${aps}</div>`;
+}
+// tài liệu phụ lục → các trang ảnh (ảnh giữ nguyên, PDF vẽ từng trang bằng pdf.js); nhớ trong phiên
+const FILEP = {};
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', PDFW = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+function filePages(id) {
+  if (FILEP[id]) return FILEP[id];
+  return FILEP[id] = (async () => {
+    const r = await fetch(`${PC_API}?api=phieuFile&id=${encodeURIComponent(id)}&cycle=${encodeURIComponent(P.cycle)}&t=${encodeURIComponent(PC.token())}`, { credentials: 'omit' }).then(x => x.json());
+    if (!r.ok) throw new Error(r.error || 'lỗi');
+    if (/^image\//.test(r.type)) return [r.data];
+    await loadJs(PDFJS); window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFW;
+    const bin = atob(r.data.split(',')[1]), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const doc = await window.pdfjsLib.getDocument({ data: u8 }).promise, out = [];
+    for (let i = 1; i <= Math.min(doc.numPages, 30); i++) { const pg = await doc.getPage(i), vp = pg.getViewport({ scale: 1.5 }), c = document.createElement('canvas');
+      c.width = vp.width; c.height = vp.height; await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; out.push(c.toDataURL('image/jpeg', .85)); }
+    return out;
+  })().catch(e => { delete FILEP[id]; throw e; });
+}
+function fillAppx() {
+  document.querySelectorAll('.apx[data-fid]').forEach(el => { if (el.dataset.done) return; el.dataset.done = 1;
+    filePages(el.dataset.fid).then(ps => { el.innerHTML = ps.map(u => `<img src="${u}" alt="Trang tài liệu">`).join(''); })
+      .catch(e => { el.textContent = 'Chưa xem được tài liệu: ' + e.message; delete el.dataset.done; }); });
+}
+// lưu 1 ô / trạng thái / file của phiếu
+const pTimers = {};
+const setSv = t => { pSv = t; const el = $('#psv'); if (el) el.textContent = t; };
+const nowHM = () => new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+const pTarget = (dept, grp) => { const d = P.depts.find(x => x.dept === dept); return !d ? null : grp ? (d.groups.find(g => g.g === grp) || {}).row : d.head; };
+let pBusy = 0;
+async function pSave(dept, grp, body) {
+  pBusy++; setSv('Đang lưu…');
+  try { const r = await PC.post('phieuSave', Object.assign({ cycle: P.cycle, dept, grp }, body)); if (!r.ok) throw new Error(r.error);
+    const d = P.depts.find(x => x.dept === dept); if (d) { if (grp) { const g = d.groups.find(x => x.g === grp); if (g) g.row = Object.assign(r.row, pendingOf(dept, grp)); } else d.head = Object.assign(r.row, pendingOf(dept, '')); }
+    setSv('✓ Đã lưu ' + nowHM()); return r;
+  } catch (e) { setSv(''); toast('Chưa lưu được: ' + e.message); throw e; } finally { pBusy--; }
+}
+// ô đang gõ dở (chưa gửi) giữ nguyên khi kết quả lưu ô khác trả về
+const pendingOf = (dept, grp) => { const o = {}; Object.keys(pTimers).forEach(k => { const [d, g, f] = k.split('\u0001'); if (d === dept && g === grp) { const el = document.querySelector(`[data-pf="${f}"][data-pd="${CSS.escape(d)}"][data-pg="${CSS.escape(g)}"]`); if (el) o[f] = el.value; } }); return o; };
+const grow = t => { if (t.tagName !== 'TEXTAREA') return; t.style.height = 'auto'; t.style.height = Math.max(72, t.scrollHeight) + 'px'; };
+function phBind() {
+  document.querySelectorAll('[data-pdept]').forEach(b => b.onclick = () => { selD = b.dataset.pdept; try { sessionStorage.setItem('mqmPhDept', selD); } catch (e) {} render(); });
+  document.querySelectorAll('[data-pf]').forEach(t => { grow(t);
+    t.oninput = () => { grow(t); const { pd, pg, pf } = t.dataset, row = pTarget(pd, pg); if (row) row[pf] = t.value; const k = pd + '\u0001' + pg + '\u0001' + pf; setSv('Đang gõ…');
+      clearTimeout(pTimers[k]); pTimers[k] = setTimeout(() => { delete pTimers[k]; pSave(pd, pg, { fields: { [pf]: t.value } }).catch(() => {}); }, 1200); };
+    t.onblur = () => { const { pd, pg, pf } = t.dataset, k = pd + '\u0001' + pg + '\u0001' + pf; if (pTimers[k]) { clearTimeout(pTimers[k]); delete pTimers[k]; pSave(pd, pg, { fields: { [pf]: t.value } }).catch(() => {}); } }; });
+  document.querySelectorAll('select[data-pst]').forEach(s => s.onchange = async () => { const { pd, pg } = s.dataset; if (!s.value) return; s.disabled = true;
+    try { await pSave(pd, pg, { fields: { status: s.value } }); } catch (e) {} keep(); });
+  document.querySelectorAll('[data-pfile]').forEach(inp => inp.onchange = async () => { const { pd, pg } = inp.dataset, lb = inp.closest('.up2'), files = [];
+    for (const f of [...inp.files].slice(0, 5)) { try { files.push(await prep(f)); } catch (x) { toast(x.message); } }
+    if (!files.length) return; lb.classList.add('busy'); lb.firstChild.textContent = `Đang tải ${files.length} file…`;
+    try { await pSave(pd, pg, { files }); toast(`Đã tải ${files.length} minh chứng · nối vào Phụ lục`); } catch (e) {} keep(); });
+  document.querySelectorAll('[data-prm]').forEach(b => b.onclick = async () => { const { pd, pg, prm } = b.dataset; b.disabled = true;
+    try { await pSave(pd, pg, { remove: [prm] }); toast('Đã bỏ tài liệu khỏi phiếu'); } catch (e) {} keep(); });
+  document.querySelectorAll('[data-goap]').forEach(a => a.onclick = () => { const el = document.getElementById('ap-' + a.dataset.goap); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  document.querySelectorAll('[data-ppdf]').forEach(b => b.onclick = () => phPdf(b.dataset.ppdf === 'all', b));
+  fillAppx();
+}
+// PDF A4 dọc: phiếu (chia trang theo chiều cao, lặp tiêu đề bảng) + phụ lục (mỗi trang tài liệu = 1 trang); "Tải tất cả" = mọi bộ phận nối nhau
+async function phPdf(all, btn) {
+  const ds = all ? P.depts : [curD()], lab = btn.textContent; if (!ds[0]) return;
+  document.querySelectorAll('[data-ppdf]').forEach(x => x.disabled = true);
+  const mon = PC.monthLabel(P.cycle), host = document.createElement('div'); host.id = 'phHost'; host.className = 'phx'; document.body.appendChild(host);
+  try {
+    const PH = {}, ids = [...new Set(ds.flatMap(d => d.groups.flatMap(g => g.photos.map(p => p.id))))], q = ids.slice(); let k = 0;
+    const tOf = id => { for (const d of ds) for (const g of d.groups) for (const p of g.photos) if (p.id === id && p.t) return p.t; return ''; };
+    await Promise.all([0, 1, 2].map(async () => { while (q.length) { const id = q.shift(); PH[id] = TH[id] || tOf(id) || '';
+      if (!PH[id]) { try { const r = await fetch(`${PC_API}?api=photo&id=${encodeURIComponent(id)}`, { credentials: 'omit' }).then(x => x.json()); PH[id] = r.ok ? await shrinkTo(r.data, 360) : ''; } catch (e) { PH[id] = ''; } }
+      btn.textContent = `Đang tải ảnh… ${++k}/${ids.length}`; } }));
+    const foot = '<div class="foot"><span>Nguồn: kết quả đánh giá cảm quan MQM ' + mon.toLowerCase() + ' · ảnh do người chấm chụp</span><span class="pn"></span></div>';
+    for (const d of ds) {
+      const AP = apList(d);
+      for (let i = 0; i < AP.length; i++) { btn.textContent = `Đang tải phụ lục ${d.dept} ${i + 1}/${AP.length}…`; try { AP[i].pages = await filePages(AP[i].f.id); } catch (e) { AP[i].pages = []; AP[i].err = e.message; } }
+      const start = host.children.length;
+      const newPage = first => { host.insertAdjacentHTML('beforeend', `<div class="ppg"><div class="pbody">${first ? phHead(d, mon, false) : `<div class="mini"><span><b>${esc(d.dept)}</b> · Phiếu cải thiện chất lượng · ${esc(mon)}</span><span>(tiếp theo)</span></div>`}<table class="pt">${PH_COLS}<tbody></tbody></table>${PH_LEG}</div>${foot}</div>`);
+        const p = host.lastElementChild; return { tb: p.querySelector('tbody'), bd: p.querySelector('.pbody') }; };
+      let pg = newPage(true);
+      d.groups.forEach(g => { pg.tb.insertAdjacentHTML('beforeend', phRow(d, g, false, PH, f => `<span data-apid="${esc(f.id)}"></span>`));
+        if (pg.bd.scrollHeight > pg.bd.clientHeight + 1 && pg.tb.children.length > 1) { const r = pg.tb.lastElementChild; r.remove(); pg = newPage(false); pg.tb.appendChild(r); } });
+      let no = host.children.length - start;
+      AP.forEach((a, i) => { a.no = no + 1; const ps = a.pages.length ? a.pages : [null];
+        ps.forEach((u, j) => host.insertAdjacentHTML('beforeend', `<div class="ppg"><div class="pbody">${apHead(d, a, i, mon, ps.length > 1 ? ` · trang ${j + 1}/${ps.length}` : '')}<div class="apx">${u ? `<img src="${u}" alt="">` : esc(a.err ? 'Chưa tải được tài liệu: ' + a.err : 'Không có nội dung')}</div></div>${foot}</div>`));
+        no += ps.length; });
+      const mine = [...host.children].slice(start);
+      mine.forEach(p => p.querySelectorAll('[data-apid]').forEach(s => { const a = AP.find(x => x.f.id === s.dataset.apid); s.textContent = a ? `Phụ lục tr.${a.no}` : ''; }));
+      mine.forEach((p, i) => { p.querySelector('.pn').textContent = `${d.dept} · trang ${i + 1}/${mine.length}`; });
+    }
+    if (window.__noPdf) return;   // xem trước bố cục
+    await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    const secs = [...host.children], pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+    for (let i = 0; i < secs.length; i++) {
+      btn.textContent = `Đang tạo PDF… ${i + 1}/${secs.length}`;
+      const src = [...secs[i].querySelectorAll('*')].map(el => getComputedStyle(el).color);
+      const cv = await html2canvas(secs[i], { scale: 2, backgroundColor: '#ffffff', logging: false, onclone: (doc, el) => { [...(el || doc.querySelectorAll('#phHost > .ppg')[i]).querySelectorAll('*')].forEach((e, j) => { if (src[j]) e.style.color = src[j]; }); } });
+      if (i) pdf.addPage('a4', 'portrait');
+      pdf.addImage(cv.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 210, 297);
+    }
+    const fn = `${PC.yymm(P.cycle)}_MQM_Phieu cai thien_${all ? 'Tat ca bo phan' : ds[0].dept}.pdf`; pdf.save(fn); toast('Đã tải ' + fn);
+  } catch (x) { toast('Chưa tạo được PDF: ' + x.message); }
+  finally { if (!window.__noPdf) host.remove(); document.querySelectorAll('[data-ppdf]').forEach(x => x.disabled = false); btn.textContent = lab; }
+}
+// tab Email (FQS / admin): nội dung email + vấn đề chờ duyệt + đã xác nhận
+function mailTab() {
+  const todo = I.confirmed.filter(x => !x.mailedAt && (x.owners || []).length).length, nC = new Set(I.candidates.map(x => x.sampleId)).size;
+  return (mailPanel(todo) || `<div class="empty" style="margin-bottom:14px">${todo ? 'Đang soạn nội dung…' : 'Đã gửi mail cho mọi bộ phận có vấn đề đã xác nhận. Vấn đề mới FQS đồng ý sẽ hiện nội dung email ở đây.'}</div>`)
+    + `<details class="rjbox mlist" ${nC ? 'open' : ''}><summary>Vấn đề chờ FQS duyệt · ${nC} mẫu</summary>${listTab()}</details>`
+    + `<details class="rjbox mlist"><summary>Đã xác nhận · ${new Set(I.confirmed.map(x => x.sampleId)).size} mẫu</summary>${confTab(true)}</details>`;
+}
 function render() {
+  if (!canView()) stab = 'phieu';
+  if (stab !== 'mail' && stab !== 'phieu') stab = canView() ? 'mail' : 'phieu';
+  const showMail = canView();
+  const tabs = showMail ? `<div class="stabs"><button class="${stab === 'mail' ? 'on' : ''}" data-tab="mail">1 · Nội dung email gửi bộ phận${I ? `<small>${I.confirmed.filter(x => !x.mailedAt && (x.owners || []).length).length ? 'chưa gửi' : 'đã gửi'}</small>` : ''}</button>
+    <button class="${stab === 'phieu' ? 'on' : ''}" data-tab="phieu">2 · Phiếu cải thiện${P ? `<small>${P.depts.length} bộ phận</small>` : ''}</button></div>` : '';
+  let body;
+  if (stab === 'phieu') body = phTab();
+  else if (!I) body = Ierr ? `<div class="empty">Không tải được danh sách: ${esc(Ierr)}<br><br><button class="btn" id="login">Đăng nhập lại</button></div>` : '<div class="empty">Đang tải…</div>';
+  else body = mailTab();
+  const roBar = ro() ? '<div class="robar">👁 Chế độ chỉ xem · tài khoản này xem được email và phiếu cải thiện, không xác nhận, gửi mail hay sửa.</div>' : '';
+  document.body.classList.toggle('ro', ro()); document.body.classList.toggle('notabs', !showMail);
+  $('#app').innerHTML = `${roBar}<div class="filters">${PC.monthSelect(months, cycle)}</div>${tabs}${body}`;
+  if (ro()) document.querySelectorAll('#app textarea, #app input:not([type=file]), #app select:not(#month)').forEach(el => { el.readOnly = true; if (el.tagName === 'SELECT' || el.type === 'date') el.disabled = true; });
+  bind(); phBind();
+}
+function renderOld() {
   const showLists = !keyDept && canView();
   if (!showLists) stab = 'prog';
   const tabs = showLists ? `<div class="stabs"><button class="${stab === 'list' ? 'on' : ''}" data-tab="list">1 · Danh sách cải thiện${I ? `<small>${new Set(I.candidates.map(x => x.sampleId)).size}</small>` : ''}</button>
@@ -761,26 +1035,25 @@ function bind() {
 // 11/11: hiện ngay bản lần trước trên máy này, rồi cập nhật ngầm
 const ckey = (q, kq) => 'impc:' + (PC.user() || {}).user + '|' + q + kq;
 function apply(a, i) {
-  A = a; cycle = a.cycle; months = a.months || []; keyDept = a.dept || '';
+  // 11/12: a = phiếu cải thiện (api phieu)
+  P = a && a.ok ? a : null; Perr = a && !a.ok ? (a.error || 'lỗi không rõ') : ''; if (a && a.cycle) cycle = a.cycle; months = (a && a.months) || months;
   I = i && i.ok ? i : null; Ierr = i && !i.ok ? (i.error || 'lỗi không rõ') : '';
-  $('#sub').textContent = keyDept ? `${PC.monthLabel(a.cycle)} · việc cần xử lý của bộ phận ${keyDept}. Cập nhật trạng thái và kết quả cải tiến, kèm evidence.`
-    : `${PC.monthLabel(a.cycle)} · Danh sách vấn đề từ Đánh giá mẫu → FQS xác nhận → gửi mail bộ phận → bộ phận cập nhật tiến độ và kết quả cải tiến.`;
+  const own = P && !P.me.all ? P.me.dept : '';
+  $('#sub').textContent = own ? `${PC.monthLabel(cycle)} · Phiếu cải thiện chất lượng của bộ phận ${own}: điền nguyên nhân, action plan, chọn trạng thái và tải minh chứng.`
+    : `${PC.monthLabel(cycle)} · FQS xác nhận vấn đề → gửi mail bộ phận → bộ phận điền phiếu cải thiện, tải minh chứng.`;
 }
 async function load() {
   const q = (cycle ? '&cycle=' + encodeURIComponent(cycle) : '');
-  const kq = '';
+  const kq = '|ph';
   let shown = false;
   try { const c = JSON.parse(localStorage.getItem(ckey(q, kq)) || 'null'); if (c && c.a && c.a.ok) { apply(c.a, c.i); render(); shown = true; } } catch (e) {}
   if (!shown) $('#app').innerHTML = '<div class="empty">Đang tải…</div>';
   try {
     const tq = PC.user() ? '&t=' + encodeURIComponent(PC.token()) : '';
-    const [a, i] = await Promise.all([PC.get('actions' + q + kq + tq), canView() && !kq ? PC.get('issues' + q + tq) : Promise.resolve(null)]);
-    if (!a.ok) { if (/đăng nhập|hết hạn|bị khoá/i.test(a.error || '')) return PC.toGate(); throw new Error(a.error); }
-    // 04/12: máy chủ không nhận phiên đăng nhập (hết hạn / link đổi) mà máy vẫn tưởng còn → về màn hình đăng nhập chung 1 lần rồi quay lại đây
-    if (a.locked && PC.can('improve')) { let last = 0; try { last = +sessionStorage.getItem('mqmImpRelog') || 0; sessionStorage.setItem('mqmImpRelog', Date.now()); } catch (e) {}
-      if (Date.now() - last > 120e3) return PC.toGate(); }   // vừa đăng nhập lại mà vẫn bị khoá → hiện thông báo, không vòng lặp
+    const [a, i] = await Promise.all([PC.get('phieu' + q + tq), canView() ? PC.get('issues' + q + tq) : Promise.resolve(null)]);
+    if (!a.ok) { if (/đăng nhập|hết hạn|bị khoá/i.test(a.error || '')) return PC.toGate(); }
     try { localStorage.setItem(ckey(q, kq), JSON.stringify({ a, i: i && i.ok ? i : null })); } catch (e) {}
-    if (shown && (Object.keys(edits).length || Object.keys(ownEdit).length)) { A = a; if (i && i.ok) I = i; return; }   // đang sửa thì không vẽ lại
+    if (shown && (Object.keys(pTimers).length || pBusy || Object.keys(ownEdit).length)) { if (a.ok) P = a; if (i && i.ok) I = i; return; }   // đang sửa thì không vẽ lại
     apply(a, i); const y = scrollY; render(); scrollTo(0, y);
   } catch (x) { if (shown) { toast('Chưa cập nhật được: ' + x.message); return; } $('#app').innerHTML = `<div class="empty">Không tải được (${esc(x.message)}). Kiểm tra mạng rồi tải lại trang.</div>`; }
 }
