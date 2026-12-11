@@ -933,9 +933,8 @@ async function phPdf(all, btn) {
 // tab Email (FQS / admin): nội dung email + vấn đề chờ duyệt + đã xác nhận
 function mailTab() {
   const todo = I.confirmed.filter(x => !x.mailedAt && (x.owners || []).length).length, nC = new Set(I.candidates.map(x => x.sampleId)).size;
-  return (mailPanel(todo) || `<div class="empty" style="margin-bottom:14px">${todo ? 'Đang soạn nội dung…' : 'Đã gửi mail cho mọi bộ phận có vấn đề đã xác nhận. Vấn đề mới FQS đồng ý sẽ hiện nội dung email ở đây.'}</div>`)
-    + `<details class="rjbox mlist" ${nC ? 'open' : ''}><summary>Vấn đề chờ FQS duyệt · ${nC} mẫu</summary>${listTab()}</details>`
-    + `<details class="rjbox mlist"><summary>Đã xác nhận · ${new Set(I.confirmed.map(x => x.sampleId)).size} mẫu</summary>${confTab(true)}</details>`;
+  // 11/12 (anh Thái): bỏ 2 mục "Vấn đề chờ FQS duyệt" và "Đã xác nhận", tab này chỉ còn nội dung email
+  return mailPanel(todo) || `<div class="empty" style="margin-bottom:14px">${todo ? 'Đang soạn nội dung…' : 'Đã gửi mail cho mọi bộ phận có vấn đề đã xác nhận.'}</div>`;
 }
 function render() {
   if (!canView()) stab = 'phieu';
