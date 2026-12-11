@@ -266,8 +266,13 @@ small.sup { display: block; color: #8a8a8a; font-size: 11.5px; margin-top: 2px; 
 .phx .info input { width: 100%; border: 0; border-bottom: 1px dotted #aaa; font: inherit; font-size: 12px; font-weight: 700; padding: 1px 0; color: var(--dep); background: none; outline: none; }
 .phx .info input:focus { border-bottom-color: var(--dep); }
 .phx .sign { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
-.phx .sign div { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; height: 58px; display: flex; flex-direction: column; }
-.phx .sign span { margin-top: auto; color: #aaa; font-size: 9px; border-top: 1px dotted #bbb; padding-top: 2px; }
+.phx .sign > div { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; height: 116px; display: flex; flex-direction: column; }
+.phx .sign .sl { margin-top: auto; display: flex; gap: 8px; align-items: flex-end; border-top: 1px dotted #bbb; padding-top: 3px; }
+.phx .sign .sl label { display: flex; flex-direction: column; min-width: 0; } .phx .sign .sl label:first-child { flex: 1; } .phx .sign .sl label:last-child { width: 84px; flex: none; }
+.phx .sign .sl em { font-style: normal; color: #999; font-size: 8px; letter-spacing: .04em; }
+.phx .sign .sl b { font-size: 10.5px; font-weight: 600; min-height: 16px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app .phx .sign .sl input { border: 0 !important; border-radius: 0 !important; min-height: 0 !important; height: 18px; padding: 0 !important; background: transparent; font: inherit; font-size: 10.5px; font-weight: 600; width: 100%; outline: none; box-shadow: none !important; }
+#app .phx .sign .sl input:focus { background: #fff8d6; }
 .phx .kpis2 { display: flex; gap: 6px; margin-top: 8px; }
 .phx .kpi2 { flex: 1; background: var(--soft); border-radius: 8px; padding: 5px 9px; } .phx .kpi2 b { font-size: 15px; display: block; line-height: 1.15; } .phx .kpi2 span { color: var(--mut); font-size: 9.5px; }
 .phx .kpi2.r { background: var(--red); color: #fff; } .phx .kpi2.r span { color: #ffd5dc; }
@@ -778,14 +783,22 @@ const canDep = d => !!P && !ro() && (P.me.mgr || (!P.me.all && P.me.dept === d))
 const deptSt = d => { const s = d.groups.map(g => stI(g.row.status)); return s.length && s.every(x => x === 2) ? 2 : s.some(x => x >= 1) ? 1 : 0; };
 const apList = d => { const out = []; d.groups.forEach(g => (g.row.files || []).forEach(f => out.push({ f, g: g.g }))); return out; };
 const pLogo = () => typeof PC_LOGO === 'string' ? PC_LOGO : '';
+// ô ký: lưu ở dòng chung của phiếu (grp rỗng) · Người lập = cause, Trưởng BP = plan, FQS = summary (chỉ FQS sửa) · "họ tên<TAB>ngày"
+const PH_SIGN = [['cause', 'Người lập (bộ phận)'], ['plan', 'Trưởng bộ phận duyệt'], ['summary', 'FQS xác nhận']];
+const sgOf = v => { const a = String(v || '').split('\t'); return [a[0] || '', a[1] || '']; };
+function signBox(d, f, lb, ed) {
+  const [n, dt] = sgOf(d.head[f]), at = `data-sg="${f}" data-pd="${esc(d.dept)}"`;
+  return `<div><small>${lb}</small><div class="sl"><label><em>Họ tên</em>${ed ? `<input spellcheck="false" ${at} data-sp="0" value="${esc(n)}" maxlength="80" placeholder="…">` : `<b>${esc(n)}</b>`}</label>
+    <label><em>Ngày</em>${ed ? `<input spellcheck="false" ${at} data-sp="1" value="${esc(dt)}" maxlength="10" placeholder="dd/mm/yyyy">` : `<b>${esc(dt)}</b>`}</label></div></div>`;
+}
 function phHead(d, mon, edit) {
   const i = P.names.indexOf(d.dept), nm = P.names.length, done = d.groups.filter(g => stI(g.row.status) === 2).length;
   return `<div class="top"><div class="brand">${pLogo()}<div><small>MQM ORION VINA</small><b>Phiếu cải thiện chất lượng</b></div></div>
       <div class="no"><b>${esc(mon)}</b>Phiếu ${String(i + 1).padStart(2, '0')} / ${String(nm).padStart(2, '0')} bộ phận</div></div>
     <div class="info"><div class="dept"><small>Bộ phận xử lý</small><b>${esc(d.dept)}</b></div><div><small>Nhà máy</small><b>${esc(facOf(d.dept))}</b></div>
       <div><small>Hạn hoàn thành</small><b>${dmy(d.when) || '—'}</b></div>
-      <div><small>Người phụ trách</small>${edit && canDep(d.dept) ? `<input data-pf="owner" data-pd="${esc(d.dept)}" data-pg="" value="${esc(d.head.owner)}" placeholder="Họ tên · bộ phận" maxlength="120">` : `<b>${esc(d.head.owner) || '<span style="color:#aaa;font-weight:400">—</span>'}</b>`}</div></div>
-    <div class="sign"><div><small>Người lập (bộ phận)</small><span>Họ tên · ngày</span></div><div><small>Trưởng bộ phận duyệt</small><span>Họ tên · ngày</span></div><div><small>FQS xác nhận</small><span>Họ tên · ngày</span></div></div>
+      <div><small>Người phụ trách</small>${edit && canDep(d.dept) ? `<input spellcheck="false" data-pf="owner" data-pd="${esc(d.dept)}" data-pg="" value="${esc(d.head.owner)}" placeholder="Họ tên · bộ phận" maxlength="120">` : `<b>${esc(d.head.owner) || '<span style="color:#aaa;font-weight:400">—</span>'}</b>`}</div></div>
+    <div class="sign">${PH_SIGN.map(([f, lb]) => signBox(d, f, lb, edit && (f === 'summary' ? canSum() : canDep(d.dept)))).join('')}</div>
     <div class="kpis2"><div class="kpi2"><b>${d.nS}</b><span>mẫu có vấn đề</span></div><div class="kpi2"><b>${d.groups.length}</b><span>nhóm lỗi</span></div>
       <div class="kpi2"><b>${apList(d).length}</b><span>tài liệu phụ lục</span></div><div class="kpi2 r"><b>${done}/${d.groups.length}</b><span>nhóm lỗi đã xong</span></div></div>
     <h3>Vấn đề · kế hoạch hành động <em>Điểm TB thang 9 · 1–3 tốt · 4–6 trung bình · 7–9 kém</em></h3>`;
@@ -796,7 +809,7 @@ const PH_LEG = `<div class="legend"><span><i style="color:var(--fqs)">●</i> FQ
 // 1 dòng nhóm lỗi; edit = trên màn hình (ô nhập), không edit = bản PDF (chữ); PH = ảnh cho PDF; apn(f) = chữ "Phụ lục …" của file
 function phRow(d, g, edit, PH, apn) {
   const r = g.row, si = stI(r.status), ed = edit && canDep(d.dept), es = edit && canSum();
-  const cell = (k, cls, can, ph) => can ? `<td class="lines ${cls}"><textarea data-pf="${k}" data-pd="${esc(d.dept)}" data-pg="${esc(g.g)}" placeholder="${ph}" maxlength="3000">${esc(r[k])}</textarea></td>`
+  const cell = (k, cls, can, ph) => can ? `<td class="lines ${cls}"><textarea spellcheck="false" autocorrect="off" data-pf="${k}" data-pd="${esc(d.dept)}" data-pg="${esc(g.g)}" placeholder="${ph}" maxlength="3000">${esc(r[k])}</textarea></td>`
     : `<td class="lines ${cls}">${r[k] ? esc(r[k]) : `<span class="pt0">${edit ? '—' : ''}</span>`}</td>`;
   const pics = g.photos.map(p => { const t = PH ? PH[p.id] : (p.t || TH[p.id] || '');
     return PH ? `<div style="${t ? `background-image:url('${t}')` : ''}"><span>${esc(p.sid)}</span></div>`
@@ -870,10 +883,16 @@ const pendingOf = (dept, grp) => { const o = {}; Object.keys(pTimers).forEach(k 
 const grow = t => { if (t.tagName !== 'TEXTAREA') return; t.style.height = 'auto'; t.style.height = Math.max(56, t.scrollHeight) + 'px'; };
 function phBind() {
   document.querySelectorAll('[data-pdept]').forEach(b => b.onclick = () => { selD = b.dataset.pdept; try { sessionStorage.setItem('mqmPhDept', selD); } catch (e) {} render(); });
+  document.querySelectorAll('#app .phx textarea, #app .phx input').forEach(t => t.spellcheck = false);
   document.querySelectorAll('[data-pf]').forEach(t => { grow(t);
     t.oninput = () => { grow(t); const { pd, pg, pf } = t.dataset, row = pTarget(pd, pg); if (row) row[pf] = t.value; const k = pd + '\u0001' + pg + '\u0001' + pf; setSv('Đang gõ…');
       clearTimeout(pTimers[k]); pTimers[k] = setTimeout(() => { delete pTimers[k]; pSave(pd, pg, { fields: { [pf]: t.value } }).catch(() => {}); }, 1200); };
     t.onblur = () => { const { pd, pg, pf } = t.dataset, k = pd + '\u0001' + pg + '\u0001' + pf; if (pTimers[k]) { clearTimeout(pTimers[k]); delete pTimers[k]; pSave(pd, pg, { fields: { [pf]: t.value } }).catch(() => {}); } }; });
+  document.querySelectorAll('input[data-sg]').forEach(t => { const { pd, sg } = t.dataset, k = pd + '\u0001\u0001' + sg;
+    const val = () => [...document.querySelectorAll(`input[data-sg="${sg}"][data-pd="${CSS.escape(pd)}"]`)].sort((a, b) => a.dataset.sp - b.dataset.sp).map(x => x.value.replace(/\t/g, ' ').trim()).join('\t').replace(/^\t$/, '');
+    const go = () => { delete pTimers[k]; pSave(pd, '', { fields: { [sg]: val() } }).catch(() => {}); };
+    t.oninput = () => { const d = P.depts.find(x => x.dept === pd); if (d) d.head[sg] = val(); setSv('Đang gõ…'); clearTimeout(pTimers[k]); pTimers[k] = setTimeout(go, 1200); };
+    t.onblur = () => { if (pTimers[k]) { clearTimeout(pTimers[k]); go(); } }; });
   document.querySelectorAll('select[data-pst]').forEach(s => s.onchange = async () => { const { pd, pg } = s.dataset; if (!s.value) return; s.disabled = true;
     try { await pSave(pd, pg, { fields: { status: s.value } }); } catch (e) {} keep(); });
   document.querySelectorAll('[data-pfile]').forEach(inp => inp.onchange = async () => { const { pd, pg } = inp.dataset, lb = inp.closest('.up2'), files = [];
